@@ -1,8 +1,10 @@
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 
 from shared.config import SECRET_KEY_MIN_LENGTH, BaseAppSettings
 
-DEFAULT_ADMIN_PASSWORD = "rengine@123"  # noqa: S105
+DEFAULT_ADMIN_PASSWORD = "perimetrix@123"  # noqa: S105
+# the default of releases before the rename, refused the same way
+LEGACY_DEFAULT_ADMIN_PASSWORD = "rengine@123"  # noqa: S105
 API_V1_PREFIX = "/api/v1"
 ALGORITHM = "HS256"
 
@@ -17,13 +19,17 @@ class Settings(BaseAppSettings):
     API_RELOAD: bool = True
     API_WORKERS: int = 4
 
-    ADMIN_EMAIL: str = "admin@rengine.local"
-    ADMIN_USERNAME: str = "rengine"
+    ADMIN_EMAIL: str = "admin@perimetrix.local"
+    ADMIN_USERNAME: str = "perimetrix"
     ADMIN_PASSWORD: str = DEFAULT_ADMIN_PASSWORD
 
-    # written by install.sh
-    RENGINE_TAG: str = ""
-    RENGINE_SRC: str = ""
+    # written by install.sh; installs from before the rename carry RENGINE_*
+    PERIMETRIX_TAG: str = Field(
+        default="", validation_alias=AliasChoices("PERIMETRIX_TAG", "RENGINE_TAG")
+    )
+    PERIMETRIX_SRC: str = Field(
+        default="", validation_alias=AliasChoices("PERIMETRIX_SRC", "RENGINE_SRC")
+    )
 
     @property
     def database_url(self) -> str:

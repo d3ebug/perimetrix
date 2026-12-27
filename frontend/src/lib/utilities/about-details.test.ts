@@ -22,7 +22,7 @@ describe('aboutDetails', () => {
 	it('lists the instance, then one tool per line', () => {
 		expect(aboutDetails(about)).toBe(
 			[
-				'- reNgine: 3.0.0',
+				'- PERIMETRIX: 3.0.0',
 				'- Mode: Bug bounty',
 				'- Architecture: x86_64',
 				'- PostgreSQL: 16.11',

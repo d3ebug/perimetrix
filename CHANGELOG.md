@@ -1,8 +1,28 @@
 # Changelog
 
+## Unreleased: PERIMETRIX
+
+reNgine is renamed PERIMETRIX, the External Attack Surface Management and Application Security Intelligence Platform. PERIMETRIX is a fork of reNgine 3.0.2 by Yogesh Ojha, under the same GPL-3.0 license. The entries below this one are reNgine's history and keep its name.
+
+### Renamed
+- The interface, page titles, About dialog, login page, logo and favicon read PERIMETRIX. The dashboard heading is PERIMETRIX Security Dashboard. About credits reNgine.
+- The API title, TOTP issuer, scan and egress User-Agents, chat commands, issue tracker links, report theme author, MCP server name and AI prompts read PERIMETRIX.
+- The `perimetrix` command replaces `rengine`, which stays as a link. Container users, image names, backup archives and environment variables take the PERIMETRIX name.
+- An instance whose name was never edited takes PERIMETRIX as its name. A migration does this and nothing else.
+
+### Kept for existing data
+- Detection identifiers keep their values: the `rengine` scanner, every `rengine-*` check ID, the `rengine` author and the inputs of every finding fingerprint. Findings from earlier scans keep matching new ones.
+- An existing install keeps its directory, compose project, database user and name, and volumes. Its `.env` keys move to the new names with their values. The old names of the admin password, backup passphrase and MCP token variables are still read.
+- Browser settings saved under `rengine:` move to `perimetrix:` on the first visit.
+- The issue tracker label `rengine`, the webhook `source` field and the Burp Suite extension are unchanged, so existing tickets, receivers and extension installs keep working.
+
+### Releases
+- Releases and the update check come from the repository named in `PERIMETRIX_REPOSITORY`, and are off without one. A new install builds its images with `install.sh --build` or pulls from `--image`.
+- The build workflow publishes only when the repository variable `PERIMETRIX_PUBLISH` is `true`, to `DOCKERHUB_NAMESPACE` and `GHCR_NAMESPACE`.
+
 ## Unreleased: Intelligence
 
-Five areas that frogy2.0 reports, rebuilt as reNgine stages with their own tables, API and pages. Every catalog is written for reNgine; no frogy2.0 code or data list is copied.
+Five areas that frogy2.0 reports, rebuilt as stages with their own tables, API and pages. Every catalog is written for this project; no frogy2.0 code or data list is copied.
 
 ### DNS intelligence
 - New stage `dns_intelligence`. Resolves every name in full: A, AAAA and the whole CNAME chain, then reverse names for addresses that have none.

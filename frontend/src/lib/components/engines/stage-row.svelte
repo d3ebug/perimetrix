@@ -221,7 +221,7 @@
 
 		{#if checks}
 			<div class="checks">
-				<h3 class="checks-head">reNgine checks</h3>
+				<h3 class="checks-head">PERIMETRIX checks</h3>
 				{@render checks(stage.name)}
 			</div>
 		{/if}

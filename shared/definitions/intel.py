@@ -1,7 +1,7 @@
 """Catalogs behind DNS intelligence, TLS analysis, cloud assets and third parties.
 
 Every list here is plain public knowledge (provider hostnames, published ASNs,
-vendor domains) written for reNgine. Matching is done on lower-cased names.
+vendor domains) written for PERIMETRIX. Matching is done on lower-cased names.
 """
 
 from __future__ import annotations

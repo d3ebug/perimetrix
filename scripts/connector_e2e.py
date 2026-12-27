@@ -10,16 +10,18 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = os.environ.get("RENGINE_API", "http://localhost:8000/api/v1")
-PID = os.environ.get("RENGINE_PROJECT_ID", "")
-SLUG = os.environ.get("RENGINE_PROJECT_SLUG", "")
-USER = os.environ.get("RENGINE_USER", "rengine")
-PASSWORD = os.environ.get("RENGINE_PASSWORD", "")
+BASE = os.environ.get("PERIMETRIX_API", "http://localhost:8000/api/v1")
+PID = os.environ.get("PERIMETRIX_PROJECT_ID", "")
+SLUG = os.environ.get("PERIMETRIX_PROJECT_SLUG", "")
+USER = os.environ.get("PERIMETRIX_USER", "perimetrix")
+PASSWORD = os.environ.get("PERIMETRIX_PASSWORD", "")
 if not PASSWORD:
-    print("Set RENGINE_PASSWORD to the password of RENGINE_USER.")
+    print("Set PERIMETRIX_PASSWORD to the password of PERIMETRIX_USER.")
     raise SystemExit(2)
 if not PID or not SLUG:
-    print("Set RENGINE_PROJECT_ID and RENGINE_PROJECT_SLUG to the project to check.")
+    print(
+        "Set PERIMETRIX_PROJECT_ID and PERIMETRIX_PROJECT_SLUG to the project to check."
+    )
     raise SystemExit(2)
 
 OK = 200
@@ -517,7 +519,7 @@ check(
     left,
 )
 
-print("\n== reNgine hands the proxy what it knows ==")
+print("\n== PERIMETRIX hands the proxy what it knows ==")
 s, options = call("GET", "/connectors/targets", token=secret)
 check("the picker lists targets", s == OK and len(options or []) >= 1, options)
 picked_target = next((t for t in (options or []) if t["value"] == HOST), None)
@@ -626,7 +628,7 @@ if programs:
 else:
     print("     (no bounty program resolves to a target in this project; skipped)")
 
-print("\n== reNgine speaks while the tester works ==")
+print("\n== PERIMETRIX speaks while the tester works ==")
 call(
     "POST",
     "/connectors/ingest",

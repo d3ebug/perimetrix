@@ -35,7 +35,7 @@ MAX_VALUE = 96
 MAX_PRE = 1500
 INDENT = "  "
 BULLET = "• "
-OPEN_LABEL = "Open in reNgine"
+OPEN_LABEL = "Open in PERIMETRIX"
 MAX_ENTITIES = 90
 
 _UUID = re.compile(

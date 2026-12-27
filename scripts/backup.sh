@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up a reNgine instance, or restore one.
+# Back up a PERIMETRIX instance, or restore one.
 #
 #   scripts/backup.sh dump [DIR]     write a dated archive to DIR (default ./backups)
 #   scripts/backup.sh snapshot [DIR] write the database and the key alone, without a prompt
@@ -12,16 +12,17 @@
 #   volumes.tar      check templates, wordlists, generated reports and report fonts
 #   env              SECRET_KEY
 #
-# A dump run from a terminal asks for a passphrase. With one it writes rengine-*.tar.enc.
-# RENGINE_BACKUP_PASSPHRASE supplies it to a dump or a restore without a prompt.
+# A dump run from a terminal asks for a passphrase. With one it writes perimetrix-*.tar.enc.
+# PERIMETRIX_BACKUP_PASSPHRASE supplies it to a dump or a restore without a prompt.
+# RENGINE_BACKUP_PASSPHRASE, its name before the rename, is read when it is unset.
 # An archive decrypts every stored secret. Store it as a credential.
 
 set -euo pipefail
 umask 077
 
 CIPHER=(-aes-256-cbc -pbkdf2 -iter 600000 -md sha256)
-PASSPHRASE="${RENGINE_BACKUP_PASSPHRASE:-}"
-unset RENGINE_BACKUP_PASSPHRASE
+PASSPHRASE="${PERIMETRIX_BACKUP_PASSPHRASE:-${RENGINE_BACKUP_PASSPHRASE:-}}"
+unset PERIMETRIX_BACKUP_PASSPHRASE RENGINE_BACKUP_PASSPHRASE
 
 ARG="${2:-}"
 case "$ARG" in "" | /*) ;; *) ARG="$PWD/$ARG" ;; esac
@@ -30,6 +31,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 
 DEST="${ARG:-./backups}"
+# a .env without these keys predates the rename, whose database is named rengine
 DB_USER="$(grep -E '^POSTGRES_USER=' .env | cut -d= -f2- || echo rengine)"
 DB_NAME="$(grep -E '^POSTGRES_DB=' .env | cut -d= -f2- || echo rengine)"
 VOLUMES=(vuln_templates wordlists report_fonts reports_out)
@@ -92,7 +94,7 @@ stage() {
   local dir="$1"
   [ -d "$dir" ] && [ -w "$dir" ] || dir="$HERE/backups"
   mkdir -p "$dir"
-  WORK="$(mktemp -d -p "$dir" .rengine-stage.XXXXXX)"
+  WORK="$(mktemp -d -p "$dir" .perimetrix-stage.XXXXXX)"
 }
 
 migrate() {
@@ -112,8 +114,8 @@ dump() {
   local stamp archive work
   local members=(db.dump env)
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  archive="$DEST/rengine-$stamp.tar"
-  [ "$scope" = db ] && archive="$DEST/rengine-$stamp-db.tar"
+  archive="$DEST/perimetrix-$stamp.tar"
+  [ "$scope" = db ] && archive="$DEST/perimetrix-$stamp-db.tar"
   stage "$DEST"; work="$WORK"
 
   say "database"
@@ -172,7 +174,7 @@ restore() {
   if encrypted "$archive"; then
     has_openssl || die "openssl is required to decrypt $archive"
     if [ -z "$PASSPHRASE" ]; then
-      [ -t 0 ] || die "$archive is encrypted. Set RENGINE_BACKUP_PASSPHRASE or restore from a terminal."
+      [ -t 0 ] || die "$archive is encrypted. Set PERIMETRIX_BACKUP_PASSPHRASE or restore from a terminal."
       read -rsp "Passphrase for $archive: " PASSPHRASE; printf '\n'
     fi
     KEY="$PASSPHRASE" openssl enc -d "${CIPHER[@]}" -pass env:KEY -in "$archive" 2>/dev/null \

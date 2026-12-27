@@ -1,61 +1,31 @@
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=8l2zLbxgTm0"><img src=".github/screenshots/trailer.jpg" alt="reNgine 3.0 trailer" width="720" /></a>
-</p>
+<h1 align="center">PERIMETRIX</h1>
 
-<h3 align="center">reNgine: Open Source Attack Surface Management</h3>
+<h3 align="center">External Attack Surface Management and Application Security Intelligence Platform</h3>
 
-<p align="center">
-  <a href="https://github.com/yogeshojha/rengine/releases"><img src="https://img.shields.io/badge/version-v3.0.2-informational?&logo=none" alt="Latest version" /></a>&nbsp;
-  <a href="https://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPLv3-red.svg?&logo=none" alt="GPLv3" /></a>&nbsp;
-  <a href="https://github.com/yogeshojha/rengine/actions/workflows/build.yml"><img src="https://github.com/yogeshojha/rengine/actions/workflows/build.yml/badge.svg" alt="Build" /></a>&nbsp;
-  <a href="https://github.com/yogeshojha/rengine/actions/workflows/codeql-analysis.yml"><img src="https://github.com/yogeshojha/rengine/actions/workflows/codeql-analysis.yml/badge.svg" alt="CodeQL" /></a>
-</p>
+<p align="center"><b>Discover. Correlate. Validate. Protect.</b></p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=Xk_YH83IQgg"><img src="https://img.shields.io/badge/BlackHat--Arsenal--Asia-2023-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://www.youtube.com/watch?v=Xk_YH83IQgg"><img src="https://img.shields.io/badge/BlackHat--Arsenal--USA-2022-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://www.youtube.com/watch?v=Xk_YH83IQgg"><img src="https://img.shields.io/badge/Open--Source--Summit-2022-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://cyberweek.ae/2021/hitb-armory/"><img src="https://img.shields.io/badge/HITB--Armory-2021-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://www.youtube.com/watch?v=7uvP6MaQOX0"><img src="https://img.shields.io/badge/BlackHat--Arsenal--USA-2021-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://drive.google.com/file/d/1Bh8lbf-Dztt5ViHJVACyrXMiglyICPQ2/view?usp=sharing"><img src="https://img.shields.io/badge/Defcon--Demolabs--29-2021-blue.svg?logo=none" alt="" /></a>&nbsp;
-  <a href="https://www.youtube.com/watch?v=A1oNOIc0h5A"><img src="https://img.shields.io/badge/BlackHat--Arsenal--Europe-2020-blue.svg?&logo=none" alt="" /></a>
+  <img src="https://img.shields.io/badge/version-v3.0.2-informational?&logo=none" alt="Version" />&nbsp;
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0" />&nbsp;
+  <img src="https://img.shields.io/badge/based%20on-reNgine%203.0.2-lightgrey" alt="Based on reNgine 3.0.2" />
 </p>
 
-<h4>reNgine 3.0 Sirius is released</h4>
-<p>
-  reNgine 3.0 Sirius is a complete rewrite of reNgine as an attack surface management platform. It brings a seven-dimension attack surface model, a query language across all results, Ask for questions in plain words answered as counted rows, AI verification of findings, tripwires, timelines across runs, correlation of assets across targets, exploit intelligence from EPSS and KEV, software CVE inference, secret mining, detection of leaked logins, lookalike domains, exposed AI services and open cloud buckets, run comparison, program watches for bug bounty scopes, an MCP server, remote control over Telegram, issue filing into Jira, GitHub and GitLab, and a Burp Suite connector.
-  <b>Read <a href="https://rengine.wiki/whats-new/3_0_0/">What's new in reNgine 3.0</a>.</b>
-</p>
+PERIMETRIX is a self-hosted platform for security teams, penetration testers and bug bounty hunters. It maps the external attack surface of an organisation, finds what is exposed and vulnerable, correlates it across targets and keeps watching it.
 
-<h4>What is reNgine?</h4>
-<p>
-  reNgine is a self-hosted open source attack surface management platform for security teams, penetration testers and bug bounty hunters. It maps the external attack surface of an organisation, finds subdomains, IP addresses, open ports, endpoints and running software, scans them for vulnerabilities, and keeps the results in one place. Scans are built from configurable engines, results are searched with a query language, and every scan can be scheduled, compared with the previous one and reported on.
-</p>
-<p>
-  It runs on a Linux server with Docker Compose and works with subfinder, httpx, naabu, katana, ffuf, nuclei and dalfox.
-</p>
+> **Credit.** PERIMETRIX is a fork of [reNgine](https://github.com/yogeshojha/rengine) 3.0.2 by Yogesh Ojha and the reNgine contributors, released under the GNU GPL v3. The scanner, the query language, the stages and most of this code are their work. PERIMETRIX adds the intelligence views listed below and a new interface theme, and renames the product. It is not endorsed by or affiliated with the reNgine project. See [NOTICE.md](NOTICE.md).
 
-## Documentation
+## Contents
 
-Detailed documentation is available at [rengine.wiki](https://rengine.wiki).
-
-## Table of Contents
-
-* [About reNgine](#about-rengine)
+* [About PERIMETRIX](#about-perimetrix)
 * [Features](#features)
-* [Quick Installation](#quick-installation)
-* [Updating](#updating)
-* [Upgrading from reNgine 2.x](#upgrading-from-rengine-2x)
-* [What's new in reNgine](https://github.com/yogeshojha/rengine/releases)
-* [Community Integrations](#community-integrations)
-* [Contributing](#contributing)
-* [reNgine Support](#rengine-support)
-* [Support and Sponsoring](#support-and-sponsoring)
-* [Reporting Security Vulnerabilities](#reporting-security-vulnerabilities)
-* [Acknowledgements](#acknowledgements)
-* [License](#license)
+* [Installation](#installation)
+* [Managing an install](#managing-an-install)
+* [Moving a reNgine 3 install to PERIMETRIX](#moving-a-rengine-3-install-to-perimetrix)
+* [Documentation](#documentation)
+* [Reporting a vulnerability](#reporting-a-vulnerability)
+* [Credits and license](#credits-and-license)
 
-## About reNgine
+## About PERIMETRIX
 
 **Attack surface, not a subdomain list.** Every scan produces seven kinds of result: web assets, endpoints, services, IP addresses, vulnerabilities, software CVEs and secrets. Each kind has its own page across all targets in a project and its own tab on every scan. A target can be a domain, an IP address, an IP range, an ASN or a URL.
 
@@ -69,13 +39,13 @@ Detailed documentation is available at [rengine.wiki](https://rengine.wiki).
 
 **Ask and Investigate.** Ask answers questions in plain words about a finding, a web asset or the whole attack surface. The model writes queries and the database counts the rows, so every number in an answer opens the rows behind it. Investigate verifies a finding with an AI agent, proposes a replay that a person approves, and saves a verdict that is searchable. Anthropic, OpenAI, Google and OpenAI-compatible servers such as Ollama are supported, with one usage ledger.
 
-**Detections.** Beyond the vulnerability scan, reNgine reports exposed AI services and the models they list, origin servers that answer directly past a CDN, cloud storage buckets anyone can list or read, broken link hijacking, lookalike domains with a verdict for each, leaked employee and user logins from infostealer logs, subdomain takeover, zone transfer, hostname ownership, web hygiene and domain posture. Candidate targets, the domains a target links to through redirects, certificates, DNS records and leaked logins, are listed for review.
+**Detections.** Beyond the vulnerability scan, PERIMETRIX reports exposed AI services and the models they list, origin servers that answer directly past a CDN, cloud storage buckets anyone can list or read, broken link hijacking, lookalike domains with a verdict for each, leaked employee and user logins from infostealer logs, subdomain takeover, zone transfer, hostname ownership, web hygiene and domain posture. Candidate targets, the domains a target links to through redirects, certificates, DNS records and leaked logins, are listed for review.
 
 **Continuous monitoring.** Scans run once, on an interval, daily at a fixed time or on a cron expression. Tripwires are saved queries that send a notification or start a focused scan when a run produces matching rows. What's new lists everything found since the last visit, grouped by run, and Compare runs shows the difference between any two scans of a target, including what changed in the configuration between them. Timeline views show every web asset, screenshot, service and finding across the last 10, 25 or 50 runs. Monitored targets are tested daily against checks newly added to the library. Notifications go to Slack, Telegram, Microsoft Teams, email, webhooks and Apprise URLs.
 
 **Bug bounty mode.** An instance runs in bug bounty mode or corporate mode. Bounty Hub syncs programs and scopes from HackerOne and Intigriti, imports the public program feed for Bugcrowd, Intigriti and YesWeHack, and lists the account's HackerOne reports and earnings. A program watch turns a program's scope into targets, a scan context and a schedule, then follows certificate transparency logs and probes each new in-scope name as its certificate appears.
 
-**Integrations.** An MCP server exposes reNgine's data and scan controls to AI agents with scoped service tokens. Remote control pairs a Telegram chat with the instance for scans, findings and progress from a phone. The Burp Suite connector feeds proxy traffic into the endpoint inventory and sends findings and stored requests to Repeater, Intruder, Organizer or the site map. Findings are filed as issues in Jira Cloud, Jira Data Center, GitHub and GitLab, and the issue status is read back.
+**Integrations.** An MCP server exposes PERIMETRIX's data and scan controls to AI agents with scoped service tokens. Remote control pairs a Telegram chat with the instance for scans, findings and progress from a phone. The Burp Suite connector feeds proxy traffic into the endpoint inventory and sends findings and stored requests to Repeater, Intruder, Organizer or the site map. Findings are filed as issues in Jira Cloud, Jira Data Center, GitHub and GitLab, and the issue status is read back.
 
 **Teams.** Each person signs in with their own account. Administrators set the projects and features of each standard user. Two-factor authentication protects sign-in, and access keys let scripts use the HTTP API.
 
@@ -107,6 +77,12 @@ Detailed documentation is available at [rengine.wiki](https://rengine.wiki).
   * Domain posture checks on SPF, DMARC, DKIM, MTA-STS, DNSSEC and CAA
   * EPSS and CISA KEV exploit intelligence, refreshed nightly
   * Evidence ladder and triage carried across scans
+* Intelligence
+  * DNS intelligence: how each host is served, through a CDN, a cloud provider or directly
+  * TLS analysis: protocol versions, ciphers, certificate chain and a grade per endpoint
+  * Email security posture: SPF, DMARC, DKIM, MTA-STS, BIMI and DANE
+  * Cloud asset discovery: storage, functions, app platforms and origins exposed behind a CDN
+  * Third-party intelligence: SaaS vendors and tenants from DNS, mail and verification records
 * Detections
   * Exposed AI services such as Ollama and LiteLLM, and the models they list
   * Origin servers that answer directly past a CDN
@@ -157,120 +133,77 @@ Detailed documentation is available at [rengine.wiki](https://rengine.wiki).
 * Users and administrators with per-user project access and features
 * Two-factor authentication, access keys for the HTTP API and encrypted API keys
 
-## Quick Installation
+## Installation
 
-reNgine installs on a Linux host, local or VPS, with one script. It checks for Docker and Docker Compose v2, sizes the database for the machine, generates the secrets and starts the stack behind a Caddy reverse proxy that terminates HTTPS.
-
-```bash
-curl -fsSL https://github.com/yogeshojha/rengine/releases/latest/download/install.sh -o install.sh
-sudo bash install.sh
-```
-
-The guided setup asks where the instance is reached: a public domain with a Let's Encrypt certificate, a server address with a self-signed certificate, this machine only, or a domain or server address with its own certificate. It then asks for the UI port, whether the API is also published over plain HTTP on 127.0.0.1, and the administrator credentials. Everything else is generated. The UI, agents and connectors all reach the API at `/api` on the same origin, so no other port needs to be open.
-
-For an unattended install, pass the answers as flags:
+PERIMETRIX installs on a Linux host, local or VPS, with one script. It checks for Docker and Docker Compose v2, sizes the database for the machine, generates the secrets and starts the stack behind a Caddy proxy. PERIMETRIX images are built from the checkout:
 
 ```bash
-sudo bash install.sh --domain asm.example.com
-sudo bash install.sh --local --ui-port 8080
-sudo bash install.sh --domain rengine.corp.example --tls-cert fullchain.pem --tls-key key.pem
-```
-
-With `--tls-cert` and `--tls-key`, `--domain` or `--ip` names the host and Let's Encrypt is not used. The certificate file holds the certificate followed by its chain, and the key is RSA, Ed25519 or ECDSA P-256, P-384 or P-521 with no passphrase. The installer refuses a key that does not match or a certificate that has expired, and copies both into `tls/` in the install directory. `sudo rengine tls set <cert> <key>` replaces them later and restarts Caddy alone, and `rengine tls show` prints the names and the days left. When the certificate is issued by a private CA, a client that verifies certificates, such as the Burp extension or an MCP client, needs that CA in its trust store. Backups do not hold the certificate or its key.
-
-The administrator password comes from the prompt, from stdin with `--admin-password-stdin` or from `RENGINE_ADMIN_PASSWORD`, and is generated when none is given. `install.sh --help` lists every option. 4 GB of memory and 10 GB of disk are the minimum. 8 GB of memory and 25 GB of disk are recommended for regular scanning.
-
-Images are published for amd64 and arm64 on Docker Hub and on the GitHub Container Registry. `--image ghcr.io/yogeshojha/rengine` installs from the second, and `--image` also takes the prefix of a private mirror.
-
-After the install, the `rengine` command manages the instance:
-
-```bash
-sudo rengine status      # services and API health
-sudo rengine logs api    # follow one service
-sudo rengine backup      # archive the database, scan media and settings
-sudo rengine update      # move to the latest release
-```
-
-A backup holds the instance key. Run from a terminal, `rengine backup` asks for a passphrase and encrypts the archive with it.
-
-To regain access to an account, `sudo rengine reset-password <username>` asks for a new password and signs the account out everywhere. `--remove-2fa` also removes two-factor authentication. A password piped to stdin skips the prompt.
-
-### From source
-
-A checkout installs the same way with images built locally instead of pulled. Cloning needs `git`:
-
-```bash
-git clone https://github.com/yogeshojha/rengine && cd rengine
+git clone <your PERIMETRIX repository> perimetrix && cd perimetrix
 sudo bash install.sh --build
 ```
 
-For development with hot reload, copy `.env.example` to `.env`, set a secret key and the credentials, then `docker compose up -d --build` and `make migrate`. The development UI serves at `http://127.0.0.1:5173`.
-
-## Updating
+Run without flags past `--build`, the script asks how the instance is reached. With flags it runs unattended:
 
 ```bash
-sudo rengine update
+sudo bash install.sh --build --domain asm.example.com --acme-email you@example.com
+sudo bash install.sh --build --ip 203.0.113.10
+sudo bash install.sh --build --local --ui-port 8080
+sudo bash install.sh --build --domain asm.example.com --tls-cert fullchain.pem --tls-key key.pem
 ```
 
-The update pulls the new images, saves a database snapshot to `backups/`, stops the services, applies the migrations and starts the new release. Running scans resume afterwards and repeat the stages that were in flight. `rengine update --no-backup` skips the snapshot.
+The administrator password comes from the prompt, from stdin with `--admin-password-stdin` or from `PERIMETRIX_ADMIN_PASSWORD`, and is generated when none is given. `install.sh --help` lists every option.
 
-`rengine update` leaves the Caddyfile as written. To pick up a release's proxy settings, run that release's `install.sh` and choose Keep the settings and redeploy. The Caddyfile is written again from the stored mode, own certificate included, and Caddy is restarted alone.
+To pull prebuilt images instead, publish them first (the build workflow does this when the repository variables `PERIMETRIX_PUBLISH=true`, `DOCKERHUB_NAMESPACE` and `GHCR_NAMESPACE` are set) and pass the prefix: `--image ghcr.io/<owner>/perimetrix`. Set `PERIMETRIX_REPOSITORY=<owner>/<name>` for `install.sh` and the `perimetrix update` command to read releases from that repository. The update check in the web interface reads the same variable and stays off without it.
 
-To return to the earlier release, run `rengine update v<earlier> --no-backup`. If the database was already migrated, follow it with `rengine restore backups/<snapshot>`.
+## Managing an install
 
-A source install updates with `git pull`, then `install.sh --build`.
+After the install, the `perimetrix` command manages the instance:
 
-## Upgrading from reNgine 2.x
+```bash
+sudo perimetrix status      # services and API health
+sudo perimetrix logs api    # follow one service
+sudo perimetrix backup      # archive the database, scan media and settings
+sudo perimetrix update      # move to the latest release of PERIMETRIX_REPOSITORY
+```
 
-reNgine 3.0 is a complete rewrite, built from scratch. It is not backward compatible with 2.x: a 2.x database, scan engine, API client or configuration does not work with 3.0. Moving to 3.0 means a new instance from the installer, with the targets added again.
+A backup holds the instance key. Run from a terminal, `perimetrix backup` asks for a passphrase and encrypts the archive with it.
 
-reNgine 2.x and earlier receive no further fixes or security updates. Security fixes go to 3.0.x.
+To regain access to an account, `sudo perimetrix reset-password <username>` asks for a new password and signs the account out everywhere. `--remove-2fa` also removes two-factor authentication.
 
-## Community Integrations
+For a source install, update the checkout and run the installer again:
 
-These projects are built and maintained by members of the reNgine community. Visit each project's repository for documentation, setup instructions and support.
+```bash
+git pull && sudo bash install.sh --build
+```
 
-* [reNgine 3 Mobile](https://github.com/whiterabb17/rengine3-mobile) is a mobile companion for reNgine 3 by [@whiterabb17](https://github.com/whiterabb17).
+## Moving a reNgine 3 install to PERIMETRIX
 
-## Contributing
+Run `install.sh --build` from a PERIMETRIX checkout on the host of a reNgine 3 install and choose Keep the settings and redeploy. Take a backup with `sudo rengine backup` first.
 
-Contributions of all sizes are welcome: code, documentation, bug reports, feature proposals and interface work.
+* The install stays in its directory, `/opt/rengine` or `~/rengine`.
+* The compose project keeps its name, `rengine3`, and the database keeps its user and name, so the volumes and every scan, finding, user and setting are kept.
+* The `.env` keys `RENGINE_IMAGE`, `RENGINE_TAG`, `RENGINE_SRC` and `RENGINE_HOST` take their `PERIMETRIX_` names with their values. The compose file still reads the old names when the new ones are absent.
+* `RENGINE_ADMIN_PASSWORD`, `RENGINE_BACKUP_PASSPHRASE` and `RENGINE_MCP_TOKEN` are still read when the new names are unset.
+* `perimetrix` is the command, and `rengine` keeps working as a link to it.
+* The instance name changes from reNgine to PERIMETRIX only when it was never edited.
+* Settings the browser kept, such as table columns, move to their new names on the first visit.
 
-1. Read the [Contributing Guide](.github/CONTRIBUTING.md)
-2. Pick an [open issue](https://github.com/yogeshojha/rengine/issues) or propose a new one
-3. Fork the repository and create a branch
-4. Make the change, run `make lint` and `make test`, and open a pull request
+To go back, see [docs/PERIMETRIX_MIGRATION.md](docs/PERIMETRIX_MIGRATION.md#rollback).
 
-Development setup and commands are in [dev-README.md](dev-README.md). First-time open source contributors are welcome.
+## Documentation
 
-## reNgine Support
+The upstream documentation at [rengine.wiki](https://rengine.wiki) describes the same scanner, engines and query language. Read `reNgine` there as PERIMETRIX, and `rengine` commands as `perimetrix`.
 
-Read the [documentation](https://rengine.wiki) before asking for help. Most questions are answered there.
+The rename itself is described in [docs/PERIMETRIX_MIGRATION.md](docs/PERIMETRIX_MIGRATION.md).
 
-* Do not use GitHub issues for support requests.
-* Open a GitHub issue for confirmed bugs and feature requests.
+## Reporting a vulnerability
 
-## Support and Sponsoring
+Report a vulnerability in PERIMETRIX to the maintainers of this repository through its Security tab, never in a public issue. A vulnerability that also affects reNgine goes to the reNgine maintainers too, through [their Security tab](https://github.com/yogeshojha/rengine/security). See [.github/SECURITY.md](.github/SECURITY.md).
 
-Ways to support the project:
+## Credits and license
 
-* Adding a [GitHub Star](https://github.com/yogeshojha/rengine)
-* Writing or posting about reNgine
-* Nominating the author for [GitHub Stars](https://stars.github.com/nominate/)
-* Sponsoring through the links in [FUNDING.yml](.github/FUNDING.yml)
+PERIMETRIX is built on [reNgine](https://github.com/yogeshojha/rengine) by [Yogesh Ojha](https://github.com/yogeshojha) and the reNgine contributors. reNgine 3.0 was built with Claude Code, with support from Anthropic through Claude for Open Source. To support the people who wrote the scanner, star or sponsor [reNgine](https://github.com/yogeshojha/rengine).
 
-## Reporting Security Vulnerabilities
+Contributions to PERIMETRIX follow [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), and the development setup is in [dev-README.md](dev-README.md).
 
-1. Do not disclose the vulnerability in a public issue or forum.
-2. Open the [Security tab](https://github.com/yogeshojha/rengine/security) and choose "Report a vulnerability".
-3. Include steps to reproduce, the impact and any suggested fix.
-
-Reports are usually answered within 72 hours. Responsible disclosure is credited after the fix is released, unless the reporter prefers to stay anonymous. See [SECURITY.md](.github/SECURITY.md).
-
-## Acknowledgements
-
-reNgine 3.0 was built with [Claude Code](https://claude.com/product/claude-code). Thanks to Anthropic for supporting reNgine through [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss).
-
-## License
-
-Distributed under the GNU GPL v3 License. See [LICENSE](LICENSE) for more information.
+PERIMETRIX is licensed under the GNU General Public License v3.0, the license of reNgine. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Third-party tools keep their own licenses.

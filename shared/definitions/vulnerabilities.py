@@ -126,7 +126,7 @@ class Scanner(StrEnum):
 SCANNER_LABELS: dict[str, str] = {
     Scanner.NUCLEI.value: "Nuclei",
     Scanner.DALFOX.value: "Dalfox",
-    Scanner.RENGINE.value: "reNgine",
+    Scanner.RENGINE.value: "PERIMETRIX",
     Scanner.MANUAL.value: "Manual testing",
 }
 

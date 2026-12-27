@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const PORT = Number(process.env.E2E_PORT ?? 9333);
-const BASE = process.env.RENGINE_URL ?? 'http://127.0.0.1:5173';
+const BASE = process.env.PERIMETRIX_URL ?? 'http://127.0.0.1:5173';
 const SCAN = process.argv[2];
 const ONLY = process.argv[3] ? process.argv[3].split(',') : null;
 const S = mkdtempSync(join(tmpdir(), 'rengine-e2e-'));
-const [USER, PASS] = [process.env.RENGINE_USER, process.env.RENGINE_PASSWORD];
+const [USER, PASS] = [process.env.PERIMETRIX_USER, process.env.PERIMETRIX_PASSWORD];
 if ((!SCAN && !process.env.E2E_SURFACE) || !USER || !PASS) {
-	console.error('usage: RENGINE_USER=… RENGINE_PASSWORD=… node scripts/e2e-filter-toolbar.mjs <scan id> [tabs]');
+	console.error('usage: PERIMETRIX_USER=… PERIMETRIX_PASSWORD=… node scripts/e2e-filter-toolbar.mjs <scan id> [tabs]');
 	process.exit(2);
 }
 const CHROME = process.env.CHROME ?? 'chromium';

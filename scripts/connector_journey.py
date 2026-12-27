@@ -8,15 +8,15 @@ import secrets
 import urllib.error
 import urllib.request
 
-BASE = os.environ.get("RENGINE_API", "http://localhost:8000/api/v1")
-PID = os.environ.get("RENGINE_PROJECT_ID", "")
-USER = os.environ.get("RENGINE_USER", "rengine")
-PASSWORD = os.environ.get("RENGINE_PASSWORD", "")
+BASE = os.environ.get("PERIMETRIX_API", "http://localhost:8000/api/v1")
+PID = os.environ.get("PERIMETRIX_PROJECT_ID", "")
+USER = os.environ.get("PERIMETRIX_USER", "perimetrix")
+PASSWORD = os.environ.get("PERIMETRIX_PASSWORD", "")
 if not PASSWORD:
-    print("Set RENGINE_PASSWORD to the password of RENGINE_USER.")
+    print("Set PERIMETRIX_PASSWORD to the password of PERIMETRIX_USER.")
     raise SystemExit(2)
 if not PID:
-    print("Set RENGINE_PROJECT_ID to the project to walk.")
+    print("Set PERIMETRIX_PROJECT_ID to the project to walk.")
     raise SystemExit(2)
 OK = 200
 SITE = f"journey-{secrets.token_hex(3)}-rengine.com"
@@ -136,7 +136,7 @@ saw(
     f"accepted {r['accepted']}, dropped {r['dropped']}, flagged {[f['url'].split('/')[-2] or '/' for f in r['flagged']]}"
 )
 
-step(5, "Switches to reNgine. What is on the Queue?")
+step(5, "Switches to PERIMETRIX. What is on the Queue?")
 s, q = call("GET", f"/connectors/{cid}/candidates?project_id={PID}")
 for row in q["rows"]:
     saw(f"{row['methods']!s:9} {row['host']}{row['path']:24} {row['notices']}")
@@ -157,7 +157,7 @@ for d in disc:
 if not any(d["domain"] == SITE for d in disc):
     friction(f"{SITE} is not offered")
 
-step(7, "Presses Add as target, because reNgine knows nothing about this site yet.")
+step(7, "Presses Add as target, because PERIMETRIX knows nothing about this site yet.")
 s, added = call(
     "POST",
     f"/connectors/{cid}/discovered/add?project_id={PID}",
@@ -185,7 +185,7 @@ s, scope = call("GET", f"/connectors/scope?target_id={added['target_id']}", toke
 saw(f"HTTP {s}, {len(scope['include'])} include rules: {scope['include'][:3]}")
 if len(scope["include"]) <= 1:
     friction(
-        "scope is only the bare target — reNgine has not scanned it, so it knows no hostnames"
+        "scope is only the bare target — PERIMETRIX has not scanned it, so it knows no hostnames"
     )
 
 step(11, "What does the tab say about the host being tested?")

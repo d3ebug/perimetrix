@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from shared.config import APP_VERSION
+from shared.definitions.about import REPOSITORY
 from shared.definitions.updates import (
     CHECK_TIMEOUT_SECONDS,
     LIMIT_SPENT,
@@ -160,7 +161,9 @@ def _settings(session: Session) -> InstanceSettings:
 
 
 def comparable(installed: str | None = None) -> bool:
-    """Whether the installed version is a release version."""
+    """Whether the installed version is a release version of a configured repository."""
+    if not REPOSITORY:
+        return False
     return release_key(installed or APP_VERSION) is not None
 
 

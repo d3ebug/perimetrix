@@ -2,6 +2,7 @@
 	import IntelStrip from '$lib/components/intel/intel-strip.svelte';
 	import { Feature } from '$lib/config/features';
 	import { pageTitle } from '$lib/utilities/page-title';
+	import { DASHBOARD_TITLE } from '$lib/constants';
 	import { ROUTES, routeLabels } from '$lib/config/routes';
 	import { SURFACE, SurfaceDimension } from '$lib/config/surface';
 	import { untrack } from 'svelte';
@@ -249,7 +250,7 @@
 	}
 </script>
 
-<svelte:head><title>{pageTitle(routeLabels.dashboard)}</title></svelte:head>
+<svelte:head><title>{pageTitle('Security Dashboard')}</title></svelte:head>
 
 <div class="flex flex-col gap-6">
 	<div class="flex flex-wrap items-end justify-between gap-3">
@@ -294,13 +295,13 @@
 					</span>
 				</h1>
 			{:else if headlinePending}
-				<h1 class="sr-only">{routeLabels.dashboard}</h1>
+				<h1 class="sr-only">{DASHBOARD_TITLE}</h1>
 				<div class="flex flex-col gap-1" aria-hidden="true">
 					<Skeleton class="h-7 w-[28rem] max-w-full" />
 					<Skeleton class="h-7 w-64 max-w-full" />
 				</div>
 			{:else}
-				<h1 class="text-2xl font-semibold tracking-tight">{routeLabels.dashboard}</h1>
+				<h1 class="text-2xl font-semibold tracking-tight">{DASHBOARD_TITLE}</h1>
 			{/if}
 		</div>
 		{#if activeProject && !firstRun}

@@ -15,7 +15,9 @@ concurrency:
 jobs:
   test:
     name: 🧪 Tests
-    if: github.repository == 'yogeshojha/rengine' && github.ref_type == 'tag'
+    # publishing is opt-in: set the repository variables PERIMETRIX_PUBLISH=true,
+    # DOCKERHUB_NAMESPACE and GHCR_NAMESPACE (lower case) on the repository that releases
+    if: vars.PERIMETRIX_PUBLISH == 'true' && github.ref_type == 'tag'
     uses: ./.github/workflows/test.yml
     permissions:
       contents: read
@@ -24,7 +26,7 @@ jobs:
     name: 🐳 Build ${{ matrix.image }} (${{ matrix.arch }})
     needs: test
     if: >-
-      ${{ !cancelled() && github.repository == 'yogeshojha/rengine'
+      ${{ !cancelled() && vars.PERIMETRIX_PUBLISH == 'true'
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && github.ref_type != 'tag')) }}
     runs-on: ${{ matrix.runner }}
     permissions:
@@ -41,8 +43,8 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     env:
-      DOCKERHUB_REPO: yogeshojha/rengine-${{ matrix.image }}
-      GHCR_REPO: ghcr.io/yogeshojha/rengine-${{ matrix.image }}
+      DOCKERHUB_REPO: ${{ vars.DOCKERHUB_NAMESPACE }}/perimetrix-${{ matrix.image }}
+      GHCR_REPO: ghcr.io/${{ vars.GHCR_NAMESPACE }}/perimetrix-${{ matrix.image }}
     steps:
       - name: 📥 Checkout the git repo
         uses: actions/checkout@v4
@@ -93,7 +95,7 @@ jobs:
             ${{ env.DOCKERHUB_REPO }}
             ${{ env.GHCR_REPO }}
           build-args: |
-            RENGINE_VERSION=${{ steps.version.outputs.value }}
+            PERIMETRIX_VERSION=${{ steps.version.outputs.value }}
           outputs: type=image,push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}-${{ matrix.arch }}
@@ -126,8 +128,8 @@ jobs:
       matrix:
         image: [api, worker, frontend]
     env:
-      DOCKERHUB_REPO: yogeshojha/rengine-${{ matrix.image }}
-      GHCR_REPO: ghcr.io/yogeshojha/rengine-${{ matrix.image }}
+      DOCKERHUB_REPO: ${{ vars.DOCKERHUB_NAMESPACE }}/perimetrix-${{ matrix.image }}
+      GHCR_REPO: ghcr.io/${{ vars.GHCR_NAMESPACE }}/perimetrix-${{ matrix.image }}
     steps:
       - name: 📥 Download the digests
         uses: actions/download-artifact@v8

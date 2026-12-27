@@ -178,7 +178,7 @@ async def host_facts(
         raise bad_request(exc) from exc
 
 
-# ---------- reNgine side, user session ----------
+# ---------- PERIMETRIX side, user session ----------
 
 
 @router.get("/catalog")

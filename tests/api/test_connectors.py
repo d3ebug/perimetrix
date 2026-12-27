@@ -408,7 +408,7 @@ def test_finding_handoff_carries_the_request_response_and_note():
         "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok"
     )
     assert out.notes.split("\n") == [
-        "reNgine · Critical · CVE-2021-44228",
+        "PERIMETRIX · Critical · CVE-2021-44228",
         "Apache Log4j RCE",
         "CVE-2021-44228",
         f"https://{HOST}/api",
@@ -540,7 +540,7 @@ async def test_handoff_queues_requests_and_delivers_them_once(estate, now):
     assert {a.kind for a in delivered} == {ActionKind.ORGANIZER.value}
     by_url = {a.url: a for a in delivered}
     assert by_url[f"https://{HOST}/a"].request.startswith("GET /a HTTP/1.1\r\n")
-    assert by_url[f"https://{HOST}/"].notes.startswith("reNgine · High · cve-x")
+    assert by_url[f"https://{HOST}/"].notes.startswith("PERIMETRIX · High · cve-x")
     assert by_url[f"https://{HOST}/"].color == SEVERITY_HIGHLIGHT["high"]
     assert await service.take_actions(row) == []
 

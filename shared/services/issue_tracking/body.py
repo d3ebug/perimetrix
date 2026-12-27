@@ -198,7 +198,7 @@ def single_body(vuln: Any, target_value: str, *, evidence: int = 2) -> Doc:
             doc.heading("Reproduction")
             doc.code(curl, "shell").code(request, "http").code(response, "http")
     _references(doc, vuln)
-    return doc.link("View finding in reNgine", finding_link(vuln.scan_id, vuln.id))
+    return doc.link("View finding in PERIMETRIX", finding_link(vuln.scan_id, vuln.id))
 
 
 def _locations(doc: Doc, locations: Sequence[str], shown: int) -> None:
@@ -219,7 +219,7 @@ def grouped_body(
     _prose(doc, lead)
     _references(doc, lead)
     return doc.link(
-        "View findings in reNgine", check_link(lead.scan_id, lead.template_id)
+        "View findings in PERIMETRIX", check_link(lead.scan_id, lead.template_id)
     )
 
 
@@ -253,7 +253,7 @@ def issue_body(
 def added_comment(locations: Sequence[str], link: str) -> Doc:
     doc = Doc().paragraph("New location:" if len(locations) == 1 else "New locations:")
     _locations(doc, locations, MAX_GROUP_LOCATIONS)
-    return doc.link("View finding in reNgine", link)
+    return doc.link("View finding in PERIMETRIX", link)
 
 
 def _presence(kind: CommentKind, when: str | None, status: str | None) -> str:
@@ -276,4 +276,4 @@ def presence_comment(
 ) -> Doc:
     doc = Doc().paragraph(_presence(kind, _date(completed), status))
     _locations(doc, locations, MAX_GROUP_LOCATIONS)
-    return doc.link("View scan in reNgine", scan_link(scan_id))
+    return doc.link("View scan in PERIMETRIX", scan_link(scan_id))

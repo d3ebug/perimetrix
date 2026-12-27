@@ -4,33 +4,30 @@
 
 | Version | Supported |
 | --- | --- |
-| 3.0.x | Yes |
-| 2.x and earlier | No |
+| PERIMETRIX 3.0.x | Yes |
 
 ## Reporting a vulnerability
 
-To report a security vulnerability:
+To report a security vulnerability in PERIMETRIX:
 
 1. Do not disclose a vulnerability publicly, including in GitHub issues, before the fix is released.
 
-2. Open the [Security tab](https://github.com/yogeshojha/rengine/security) of the reNgine repository.
+2. Open the Security tab of this repository and select "Report a vulnerability" to open GitHub's private vulnerability reporting form.
 
-3. Select "Report a vulnerability" to open GitHub's private vulnerability reporting form.
-
-4. Describe the vulnerability:
+3. Describe the vulnerability:
    - Steps to reproduce
    - Impact
    - Suggested fixes or mitigations, when known
 
-5. Reports are usually answered within 72 hours.
+4. When the vulnerability is also in reNgine, report it to the reNgine maintainers as well, through the [Security tab of the reNgine repository](https://github.com/yogeshojha/rengine/security).
 
-Responsible disclosure is credited after the fix is released, unless the reporter prefers to stay anonymous. A confirmed vulnerability receives a CVE ID.
+Responsible disclosure is credited after the fix is released, unless the reporter prefers to stay anonymous.
 
-Thank you for helping keep reNgine secure.
+Thank you for helping keep PERIMETRIX secure.
 
-## Past Security Vulnerabilities
+## Past security vulnerabilities in reNgine
 
-Thanks to these individuals for reporting Security Issues in reNgine.
+PERIMETRIX is built on reNgine. These are the vulnerabilities reported in reNgine, kept as its maintainers published them. Thanks to these individuals for reporting security issues in reNgine.
 
 ### 2024
 

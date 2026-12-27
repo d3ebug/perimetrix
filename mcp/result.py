@@ -30,7 +30,7 @@ class ToolResult:
         if self.data is not None:
             body["data"] = self.data
         if self.pivot:
-            body["open_in_rengine"] = self.pivot
+            body["open_in_perimetrix"] = self.pivot
         if self.caveats:
             body["caveats"] = self.caveats
         if self.untrusted:

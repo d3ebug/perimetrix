@@ -22,7 +22,7 @@ REFERENCE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 GROUP_ORDER: tuple[str, ...] = tuple(name for name, _ in REFERENCE_GROUPS)
 
-EXAMPLE_KEY_VARIABLE = "RENGINE_KEY"
+EXAMPLE_KEY_VARIABLE = "PERIMETRIX_KEY"
 EXAMPLE_VALUE = "…"
 # body fields shown in an example when the body requires none
 EXAMPLE_FIELDS: tuple[str, ...] = ("q", "queries", "target_ids", "target_values")

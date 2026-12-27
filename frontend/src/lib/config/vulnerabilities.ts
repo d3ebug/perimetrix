@@ -213,7 +213,7 @@ export enum Scanner {
 export const SCANNER_LABELS: Record<string, string> = {
 	[Scanner.NUCLEI]: 'Nuclei',
 	[Scanner.DALFOX]: 'Dalfox',
-	[Scanner.RENGINE]: 'reNgine',
+	[Scanner.RENGINE]: 'PERIMETRIX',
 	[Scanner.MANUAL]: 'Manual testing'
 };
 

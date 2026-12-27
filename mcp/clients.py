@@ -44,9 +44,9 @@ def _claude_desktop(url: str, secret: str) -> str:
                         "mcp-remote",
                         url,
                         "--header",
-                        "Authorization:${RENGINE_AUTH}",
+                        "Authorization:${PERIMETRIX_AUTH}",
                     ],
-                    "env": {"RENGINE_AUTH": _bearer(secret)},
+                    "env": {"PERIMETRIX_AUTH": _bearer(secret)},
                 }
             }
         }

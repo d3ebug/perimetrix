@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
+import shared.definitions.about as about_definitions
 from app.services import about as about_service
 from shared.definitions.about import release_url
 from shared.definitions.toolchain import TOOLCHAIN
@@ -12,10 +15,10 @@ pytestmark = pytest.mark.api
 @pytest.mark.parametrize(
     ("version", "expected"),
     [
-        ("3.0.0", "https://github.com/yogeshojha/rengine/releases/tag/v3.0.0"),
+        ("3.0.0", "https://github.com/example/perimetrix/releases/tag/v3.0.0"),
         (
             "3.1.0-rc.1",
-            "https://github.com/yogeshojha/rengine/releases/tag/v3.1.0-rc.1",
+            "https://github.com/example/perimetrix/releases/tag/v3.1.0-rc.1",
         ),
         ("unknown", None),
         ("3.0", None),
@@ -41,3 +44,18 @@ async def test_an_unreadable_component_is_null_never_an_error(session, monkeypat
     assert found.postgres[0].isdigit()
     assert [tool.name for tool in found.tools] == sorted(t.name for t in TOOLCHAIN)
     assert all(tool.url.startswith("https://github.com/") for tool in found.tools)
+
+
+def test_no_repository_turns_releases_and_issues_off(monkeypatch):
+    monkeypatch.setenv("PERIMETRIX_REPOSITORY", "")
+    try:
+        importlib.reload(about_definitions)
+        assert about_definitions.release_url("3.0.0") is None
+        assert about_definitions.ISSUE_URL == ""
+        assert (
+            about_definitions.UPSTREAM_REPOSITORY_URL
+            == "https://github.com/yogeshojha/rengine"
+        )
+    finally:
+        monkeypatch.undo()
+        importlib.reload(about_definitions)

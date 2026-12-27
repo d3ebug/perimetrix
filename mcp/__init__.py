@@ -1,1 +1,1 @@
-"""reNgine's Model Context Protocol server."""
+"""PERIMETRIX's Model Context Protocol server."""

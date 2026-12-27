@@ -1,7 +1,7 @@
 """Load a running api with the request mix of one page profile and report latency per route.
 
 Usage: stress_api.py PROJECT_ID --profile dashboard --concurrency 8 --duration 60 --target-id ID
-Credentials: RENGINE_USER and RENGINE_PASSWORD, or RENGINE_ACCOUNTS naming a file of user:password lines.
+Credentials: PERIMETRIX_USER and PERIMETRIX_PASSWORD, or PERIMETRIX_ACCOUNTS naming a file of user:password lines.
 """
 
 import argparse
@@ -429,12 +429,12 @@ def print_summary(result: dict) -> None:
 
 
 def accounts() -> list[tuple[str, str]]:
-    path = os.environ.get("RENGINE_ACCOUNTS")
+    path = os.environ.get("PERIMETRIX_ACCOUNTS")
     if path:
         with Path(path).open(encoding="utf-8") as fh:
             pairs = [line.strip().split(":", 1) for line in fh if ":" in line]
         return [(u, p) for u, p in pairs]
-    return [(os.environ["RENGINE_USER"], os.environ["RENGINE_PASSWORD"])]
+    return [(os.environ["PERIMETRIX_USER"], os.environ["PERIMETRIX_PASSWORD"])]
 
 
 def main() -> None:
@@ -446,7 +446,7 @@ def main() -> None:
     parser.add_argument("--target-id")
     parser.add_argument("--scan-id")
     parser.add_argument(
-        "--base", default=os.environ.get("RENGINE_URL", "http://127.0.0.1:8000")
+        "--base", default=os.environ.get("PERIMETRIX_URL", "http://127.0.0.1:8000")
     )
     parser.add_argument(
         "--warm", action="store_true", help="run each page once before timing"

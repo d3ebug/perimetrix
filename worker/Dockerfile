@@ -135,9 +135,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m pip install --no-cache-dir --break-system-packages wafw00f==2.4.2
 
-ARG RENGINE_UID=10001
-RUN groupadd --gid "$RENGINE_UID" rengine \
-    && useradd --uid "$RENGINE_UID" --gid rengine --create-home --shell /usr/sbin/nologin rengine
+ARG PERIMETRIX_UID=10001
+RUN groupadd --gid "$PERIMETRIX_UID" perimetrix \
+    && useradd --uid "$PERIMETRIX_UID" --gid perimetrix --create-home --shell /usr/sbin/nologin perimetrix
 
 COPY --from=gotools /out/bin/ /usr/local/bin/
 COPY --from=gotools /out/julius/ /opt/julius/
@@ -168,16 +168,16 @@ COPY interest /app/interest
 COPY toolbox /app/toolbox
 
 # a release build takes its version from the tag
-ARG RENGINE_VERSION=""
-RUN [ -z "$RENGINE_VERSION" ] || printf '%s\n' "$RENGINE_VERSION" > /app/VERSION
+ARG PERIMETRIX_VERSION=""
+RUN [ -z "$PERIMETRIX_VERSION" ] || printf '%s\n' "$PERIMETRIX_VERSION" > /app/VERSION
 
 # mount points a fresh volume copies its owner from
 RUN mkdir -p /app/scan_media /app/vuln-templates /app/wordlists /app/reports-out \
       /app/exports-out /app/report-fonts /app/beat-state /app/ct-state \
-    && chown rengine:rengine /app/scan_media /app/vuln-templates /app/wordlists \
+    && chown perimetrix:perimetrix /app/scan_media /app/vuln-templates /app/wordlists \
       /app/reports-out /app/exports-out /app/report-fonts /app/beat-state /app/ct-state \
     && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
-USER rengine
+USER perimetrix
 
 CMD ["uv", "run", "celery", "-A", "app.celery", "worker"]

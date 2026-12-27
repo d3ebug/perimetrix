@@ -52,21 +52,21 @@ COPY alembic /app/alembic
 COPY alembic.ini /app/alembic.ini
 
 # a release build takes its version from the tag
-ARG RENGINE_VERSION=""
-RUN [ -z "$RENGINE_VERSION" ] || printf '%s\n' "$RENGINE_VERSION" > /app/VERSION
+ARG PERIMETRIX_VERSION=""
+RUN [ -z "$PERIMETRIX_VERSION" ] || printf '%s\n' "$PERIMETRIX_VERSION" > /app/VERSION
 
 # same uid as the worker image
-ARG RENGINE_UID=10001
-RUN groupadd --gid "$RENGINE_UID" rengine \
-    && useradd --uid "$RENGINE_UID" --gid rengine --create-home --shell /usr/sbin/nologin rengine \
+ARG PERIMETRIX_UID=10001
+RUN groupadd --gid "$PERIMETRIX_UID" perimetrix \
+    && useradd --uid "$PERIMETRIX_UID" --gid perimetrix --create-home --shell /usr/sbin/nologin perimetrix \
     && mkdir -p /app/scan_media /app/vuln-templates /app/wordlists /app/reports-out \
       /app/exports-out /app/report-fonts \
-    && chown rengine:rengine /app/scan_media /app/vuln-templates /app/wordlists \
+    && chown perimetrix:perimetrix /app/scan_media /app/vuln-templates /app/wordlists \
       /app/reports-out /app/exports-out /app/report-fonts \
     && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
 ENV API_RELOAD=false
 
-USER rengine
+USER perimetrix
 
 CMD ["/app/entrypoint.sh"]

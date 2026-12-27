@@ -1,4 +1,4 @@
-"""Normalise one nuclei JSONL record into the shape reNgine stores."""
+"""Normalise one nuclei JSONL record into the shape PERIMETRIX stores."""
 
 from __future__ import annotations
 

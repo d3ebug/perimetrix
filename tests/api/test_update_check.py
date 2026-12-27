@@ -6,6 +6,7 @@ import httpx
 import pytest
 from sqlalchemy import select
 
+from app.config import Settings
 from app.services import updates as updates_service
 from app.services.instance_settings import InstanceSettingsService
 from app.services.updates import UpdateService
@@ -213,7 +214,7 @@ def test_a_newer_release_reads_available():
     assert out.security is True
     assert [r.version for r in out.releases] == ["3.0.2", "3.0.1"]
     assert out.releases[0].url == f"{RELEASES_URL}/tag/v3.0.2"
-    assert out.command == ["sudo rengine update v3.0.2"]
+    assert out.command == ["sudo perimetrix update v3.0.2"]
 
 
 def test_releases_at_or_below_the_install_are_not_listed():
@@ -276,7 +277,7 @@ def test_a_failed_check_keeps_the_last_answer_beside_its_reason():
 @pytest.mark.parametrize(
     ("install", "command"),
     [
-        (InstallKind.RELEASE, ["sudo rengine update v3.0.1"]),
+        (InstallKind.RELEASE, ["sudo perimetrix update v3.0.1"]),
         (InstallKind.SOURCE, ["git pull", "sudo bash install.sh --build"]),
         (InstallKind.DEVELOPMENT, []),
     ],
@@ -323,8 +324,8 @@ def test_the_list_is_capped_and_the_count_is_not():
     ],
 )
 def test_the_install_kind_is_read_from_the_installer_env(monkeypatch, tag, src, kind):
-    monkeypatch.setattr(updates_service.settings, "RENGINE_TAG", tag)
-    monkeypatch.setattr(updates_service.settings, "RENGINE_SRC", src)
+    monkeypatch.setattr(updates_service.settings, "PERIMETRIX_TAG", tag)
+    monkeypatch.setattr(updates_service.settings, "PERIMETRIX_SRC", src)
 
     assert updates_service.install_kind() is kind
 
@@ -446,3 +447,17 @@ async def test_the_switch_is_a_setting(session):
     row.update_checks = False
 
     assert service.to_read(row).update_checks is False
+
+
+def test_no_release_repository_turns_the_check_off(monkeypatch):
+    monkeypatch.setattr(update_check, "REPOSITORY", "")
+    assert update_check.comparable("3.0.2") is False
+    assert update_check.run(None) == {"skipped": "unsupported"}
+
+
+@pytest.mark.parametrize("name", ["PERIMETRIX_TAG", "RENGINE_TAG"])
+def test_the_install_tag_is_read_under_either_name(monkeypatch, name):
+    monkeypatch.delenv("PERIMETRIX_TAG", raising=False)
+    monkeypatch.delenv("RENGINE_TAG", raising=False)
+    monkeypatch.setenv(name, "3.0.2")
+    assert Settings().PERIMETRIX_TAG == "3.0.2"

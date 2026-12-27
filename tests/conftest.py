@@ -13,6 +13,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+# the release checks read the repository at import, so it is set before shared loads
+os.environ.setdefault("PERIMETRIX_REPOSITORY", "example/perimetrix")
+
 import pytest
 import pytest_asyncio
 import sqlalchemy as sa

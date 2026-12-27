@@ -2,7 +2,7 @@
 	import LoginForm from '$lib/components/auth/login-form.svelte';
 	import BrandMark from '$lib/components/icons/brand-mark.svelte';
 	import { pageTitle } from '$lib/utilities/page-title';
-	import { PRODUCT_NAME } from '$lib/constants';
+	import { PRODUCT_NAME, PRODUCT_TAGLINE } from '$lib/constants';
 	import { ROUTES } from '$lib/config/routes';
 </script>
 
@@ -18,5 +18,6 @@
 			{PRODUCT_NAME}
 		</a>
 		<LoginForm />
+		<p class="text-center text-xs text-muted-foreground">{PRODUCT_TAGLINE}</p>
 	</div>
 </div>

@@ -1,6 +1,6 @@
-# reNgine MCP server
+# PERIMETRIX MCP server
 
-A Model Context Protocol server over the attack surface reNgine has mapped. A
+A Model Context Protocol server over the attack surface PERIMETRIX has mapped. A
 token with the launch capability also starts scans.
 
 Everything MCP lives in this directory. Adding a tool needs no file outside it.
@@ -18,7 +18,7 @@ each supported client with the key filled in.
 ```json
 {
   "mcpServers": {
-    "rengine": {
+    "perimetrix": {
       "type": "http",
       "url": "http://localhost:5173/api/v1/mcp",
       "headers": { "Authorization": "Bearer rngmcp_…" }
@@ -30,10 +30,10 @@ each supported client with the key filled in.
 The stdio transport, for an agent that launches the process itself:
 
 ```
-docker compose exec -T -e RENGINE_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio
+docker compose exec -T -e PERIMETRIX_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio
 ```
 
-with `RENGINE_MCP_TOKEN` in its environment. Both transports apply the same
+with `PERIMETRIX_MCP_TOKEN` in its environment. Both transports apply the same
 token permissions.
 
 ### Capabilities
@@ -102,7 +102,7 @@ Twenty-six tools. Arguments in **bold** are required.
 | `update_target` | write | **target**, display_name, tags, organizations |
 | `delete_target` | write | **target**, confirm |
 
-Every result carries `open_in_rengine`. The count a tool reports equals the rows
+Every result carries `open_in_perimetrix`. The count a tool reports equals the rows
 that link opens. A dimension no scan covered is reported as not covered, not as
 zero. A result holding text written by a scanned system is flagged
 `untrusted_content`.

@@ -21,9 +21,9 @@ _checking = asyncio.Lock()
 
 def install_kind() -> InstallKind:
     """How this install was put on the host, read from the installer's .env."""
-    if settings.RENGINE_SRC:
+    if settings.PERIMETRIX_SRC:
         return InstallKind.SOURCE
-    if settings.RENGINE_TAG:
+    if settings.PERIMETRIX_TAG:
         return InstallKind.RELEASE
     return InstallKind.DEVELOPMENT
 

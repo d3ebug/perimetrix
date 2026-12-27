@@ -61,7 +61,10 @@ def _bash(script: str, cwd: Path) -> subprocess.CompletedProcess:
 
 def _sandbox(tmp_path: Path, script: str, *names: str) -> subprocess.CompletedProcess:
     prelude = _installer("die", "env_get", "published_port", "write_private", *names)
-    return _bash(f'{prelude}\nRENGINE_HOME="{tmp_path}"\n{script}', tmp_path)
+    return _bash(
+        f'{prelude}\nPERIMETRIX_HOME="{tmp_path}"\nPROJECT_NAME=perimetrix\n{script}',
+        tmp_path,
+    )
 
 
 def _caddyfile(tmp_path: Path, host: str, port: str) -> str:
@@ -104,7 +107,7 @@ def test_kept_install_reads_the_stored_mode_before_the_guess(tmp_path):
     for host in ("", "rengine.corp"):
         assert _kept(
             tmp_path,
-            f"PUBLIC_ORIGIN=https://rengine.corp:8443\nRENGINE_HOST={host}\nTLS_MODE=cert\n",
+            f"PUBLIC_ORIGIN=https://rengine.corp:8443\nPERIMETRIX_HOST={host}\nTLS_MODE=cert\n",
             'services:\n  caddy:\n    ports:\n      - "0.0.0.0:8443:443"\n',
         ) == ["cert", "rengine.corp", "8443"]
 
@@ -113,7 +116,7 @@ def test_kept_install_without_a_mode_records_the_guess(tmp_path):
     assert (
         _kept(
             tmp_path,
-            "PUBLIC_ORIGIN=https://asm.example.com\nRENGINE_HOST=asm.example.com\n",
+            "PUBLIC_ORIGIN=https://asm.example.com\nPERIMETRIX_HOST=asm.example.com\n",
             'services:\n  caddy:\n    ports:\n      - "0.0.0.0:443:443"\n',
         )[0]
         == "domain"
@@ -122,10 +125,10 @@ def test_kept_install_without_a_mode_records_the_guess(tmp_path):
 
 
 def test_reconfigure_appends_the_mode_to_an_older_env(tmp_path):
-    (tmp_path / ".env").write_text("PUBLIC_ORIGIN=https://10.0.0.5\nRENGINE_HOST=\n")
+    (tmp_path / ".env").write_text("PUBLIC_ORIGIN=https://10.0.0.5\nPERIMETRIX_HOST=\n")
     done = _sandbox(
         tmp_path,
-        "MODE=cert PUBLIC_ORIGIN=https://rengine.corp RENGINE_HOST=\nupdate_env\nupdate_env",
+        "MODE=cert PUBLIC_ORIGIN=https://rengine.corp PERIMETRIX_HOST=\nupdate_env\nupdate_env",
         "update_env",
         "env_set",
     )
@@ -211,7 +214,9 @@ def _docker_shim(tmp_path: Path, running: str) -> Path:
 def test_recreate_caddy_restarts_a_running_caddy_alone(tmp_path, running, recreated):
     shim = _docker_shim(tmp_path, running)
     done = _sandbox(
-        tmp_path, f'PATH="{shim}:$PATH" CLI=rengine\nrecreate_caddy', "recreate_caddy"
+        tmp_path,
+        f'PATH="{shim}:$PATH" CLI=perimetrix\nrecreate_caddy',
+        "recreate_caddy",
     )
     assert done.returncode == 0, done.stderr
     log = (tmp_path / "docker.log").read_text()
@@ -235,7 +240,7 @@ def test_installer_recreates_caddy_after_rewriting_the_caddyfile():
     assert keep.index("recreate_caddy") < keep.index('say "Configuration kept."')
     written = main.split('if [ "$NO_START" -eq 1 ]; then\n    [ "$RECONFIGURE"', 1)[1]
     assert written.index("recreate_caddy") < written.index("Configuration written")
-    assert RECREATE in _function(_text("deploy/rengine"), "tls_set")
+    assert RECREATE in _function(_text("deploy/perimetrix"), "tls_set")
 
 
 # ---------- one validation ----------
@@ -249,10 +254,10 @@ def test_the_certificate_check_lives_in_the_cli_alone():
         'bash "$TLS_CLI" tls check "$TLS_CERT" "$TLS_KEY" "$SERVER_HOST"' in installer
     )
     assert (
-        'bash "$TLS_CLI" tls install "$TLS_CERT" "$TLS_KEY" "$RENGINE_HOME"'
+        'bash "$TLS_CLI" tls install "$TLS_CERT" "$TLS_KEY" "$PERIMETRIX_HOME"'
         in installer
     )
-    assert "-checkend 0" in _function(_text("deploy/rengine"), "cert_problem")
+    assert "-checkend 0" in _function(_text("deploy/perimetrix"), "cert_problem")
 
 
 def test_the_certificate_is_copied_before_anything_is_written():
@@ -266,7 +271,7 @@ def test_the_certificate_is_copied_before_anything_is_written():
     fresh = main.split("    fetch_source\n", 1)[1]
     assert fresh.index("check_certificate") < fresh.index("install_certificate")
     assert fresh.index("install_certificate") < fresh.index("write_files")
-    assert "tls_mode" not in _function(_text("deploy/rengine"), "tls_install")
+    assert "tls_mode" not in _function(_text("deploy/perimetrix"), "tls_install")
 
 
 def _pki(tmp_path: Path) -> dict[str, Path]:
@@ -333,7 +338,7 @@ def _pki(tmp_path: Path) -> dict[str, Path]:
 
 def _check(cert: Path, key: Path) -> subprocess.CompletedProcess:
     return _bash(
-        f'bash "{ROOT}/deploy/rengine" tls check "{cert}" "{key}" rengine.corp', ROOT
+        f'bash "{ROOT}/deploy/perimetrix" tls check "{cert}" "{key}" rengine.corp', ROOT
     )
 
 
@@ -371,7 +376,7 @@ def test_tls_check_refuses_what_caddy_cannot_load(tmp_path, cert, key, reason):
 @pytest.mark.skipif(not shutil.which("openssl"), reason="openssl is not installed")
 def test_expiry_names_the_date_of_an_expired_certificate(tmp_path):
     pki = _pki(tmp_path)
-    text = _text("deploy/rengine")
+    text = _text("deploy/perimetrix")
     prelude = "".join(
         _function(text, name) for name in ("cert_end", "cert_days", "cert_expiry")
     )
@@ -395,9 +400,9 @@ def test_tls_check_warns_when_the_certificate_does_not_name_the_host(tmp_path):
 
 def test_tls_set_refuses_outside_cert_mode(tmp_path):
     (tmp_path / "bin").mkdir()
-    shutil.copy(ROOT / "deploy/rengine", tmp_path / "bin/rengine")
+    shutil.copy(ROOT / "deploy/perimetrix", tmp_path / "bin/perimetrix")
     (tmp_path / ".env").write_text("PUBLIC_ORIGIN=https://10.0.0.5\nTLS_MODE=ip\n")
-    done = _bash("bash bin/rengine tls set cert.pem key.pem", tmp_path)
+    done = _bash("bash bin/perimetrix tls set cert.pem key.pem", tmp_path)
     assert done.returncode == 1
     assert "Run install.sh and choose Reconfigure" in done.stderr
 
@@ -419,7 +424,7 @@ def _cert_install(
     pki = _pki(tmp_path)
     home = tmp_path / "home"
     (home / "bin").mkdir(parents=True)
-    shutil.copy(ROOT / "deploy/rengine", home / "bin/rengine")
+    shutil.copy(ROOT / "deploy/perimetrix", home / "bin/perimetrix")
     shutil.copy(ROOT / "docker-compose.prod.yml", home)
     (home / ".env").write_text("PUBLIC_ORIGIN=https://rengine.corp\nTLS_MODE=cert\n")
     shim = tmp_path / "shim"
@@ -429,7 +434,7 @@ def _cert_install(
     log = tmp_path / "docker.log"
     done = _bash(
         f'PATH="{shim}:$PATH" LOG="{log}" STATE="{state}" '
-        f'bash bin/rengine tls set "{pki["cert"]}" "{pki["key"]}"',
+        f'bash bin/perimetrix tls set "{pki["cert"]}" "{pki["key"]}"',
         home,
     )
     return done, log.read_text()
@@ -495,6 +500,6 @@ def test_backups_never_hold_the_certificate():
 
 
 def test_uninstall_keeps_the_certificate():
-    uninstall = _function(_text("deploy/rengine"), "cmd_uninstall")
+    uninstall = _function(_text("deploy/perimetrix"), "cmd_uninstall")
     assert "Backups, .env and tls/ stay in %s." in uninstall
     assert "rm -" not in uninstall.replace('rm -f "$link"', "")

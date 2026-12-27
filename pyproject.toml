@@ -77,6 +77,7 @@ section-order = [
 "__init__.py" = ["F401", "F403"]
 "scripts/*.py" = ["T201"]
 "tests/**/*.py" = ["S101", "S105", "S106", "PLR2004", "ARG001", "PLR0915"]  # asserts, literal expectations, fixture args
+"tests/conftest.py" = ["E402"]  # the release repository is set before shared is imported
 
 [tool.ruff.format]
 quote-style = "double"

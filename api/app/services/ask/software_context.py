@@ -76,9 +76,9 @@ VERSION_HEADERS = frozenset(
 RANGE_ROWS = 200
 
 RULES = """\
-You help a security engineer judge one software CVE that reNgine inferred from the \
+You help a security engineer judge one software CVE that PERIMETRIX inferred from the \
 version an asset reported. No request was sent to test it. CONTEXT holds the row as \
-reNgine recorded it with NVD's affected ranges, numbered FACTS computed from stored \
+PERIMETRIX recorded it with NVD's affected ranges, numbered FACTS computed from stored \
 rows, and a fenced block of what the scanned system, NVD or a person wrote: banners, \
 header lines, page titles, technology names, NVD's description and notes.
 

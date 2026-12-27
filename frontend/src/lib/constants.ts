@@ -1,6 +1,11 @@
 export const MASK = '••••••••';
 
-export const PRODUCT_NAME = 'reNgine';
+export const PRODUCT_NAME = 'PERIMETRIX';
+export const PRODUCT_TAGLINE = 'Discover. Correlate. Validate. Protect.';
+export const DASHBOARD_TITLE = `${PRODUCT_NAME} Security Dashboard`;
+export const UPSTREAM_URL = 'https://github.com/yogeshojha/rengine';
+export const PRODUCT_CATEGORY =
+	'External Attack Surface Management and Application Security Intelligence Platform';
 
 export const SELECT_NONE = '__none__';
 

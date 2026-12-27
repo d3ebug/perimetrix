@@ -45,7 +45,7 @@ async def lifespan(_app: FastAPI):
         logger.exception("Failed to initialize the application: %s", e)
         raise e
     yield
-    logger.info("Shutting down reNgine Backend...")
+    logger.info("Shutting down PERIMETRIX Backend...")
     await redis_sse_bridge.stop()
 
 
@@ -87,4 +87,4 @@ openapi.install(app)
 
 @app.get("/")
 async def root():
-    return {"message": "reNgine API"}
+    return {"message": "PERIMETRIX API"}

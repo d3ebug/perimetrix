@@ -47,8 +47,8 @@ AGENT_VERDICTS: frozenset[str] = frozenset(
 
 _REPLAY_TOOL = AgentTool(
     PROPOSE_REPLAY,
-    "Propose that reNgine re-run this finding's own check on its host. A person "
-    "approves it, and reNgine runs it through its scanner. State why a re-run settles "
+    "Propose that PERIMETRIX re-run this finding's own check on its host. A person "
+    "approves it, and PERIMETRIX runs it through its scanner. State why a re-run settles "
     "the finding.",
     {
         "type": "object",
@@ -64,7 +64,7 @@ _REPLAY_TOOL = AgentTool(
 
 _CHECK_TOOL = AgentTool(
     PROPOSE_CHECK,
-    "Propose that reNgine run a named check on a host this scan already recorded under "
+    "Propose that PERIMETRIX run a named check on a host this scan already recorded under "
     "the finding's target. A person approves it. State the host, the template id and "
     "why the check is warranted.",
     {

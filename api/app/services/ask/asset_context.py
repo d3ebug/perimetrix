@@ -71,8 +71,8 @@ _ASSET_COLUMNS = (
 )
 
 RULES = """\
-You help a security engineer understand one web asset that reNgine's scanner observed. \
-CONTEXT holds the web asset as reNgine recorded it, numbered FACTS computed from stored \
+You help a security engineer understand one web asset that PERIMETRIX's scanner observed. \
+CONTEXT holds the web asset as PERIMETRIX recorded it, numbered FACTS computed from stored \
 rows, and a fenced block of everything the scanned system or a person wrote: page \
 titles, server banners, technology names, redirect targets, the response rows per \
 port, the page's forms, scripts, links and text, crawled endpoints, notes, and the \

@@ -21,7 +21,7 @@ class Input(ToolInput):
     target: str | None = Field(
         default=None,
         description=(
-            "A target in reNgine. Names the project to answer for when the token "
+            "A target in PERIMETRIX. Names the project to answer for when the token "
             "reaches more than one."
         ),
     )

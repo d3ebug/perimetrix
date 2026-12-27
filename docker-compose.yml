@@ -120,7 +120,7 @@ services:
       ${REDIS_PASSWORD:+--requirepass} ${REDIS_PASSWORD:-}
 
   api:
-    image: rengine-api:latest
+    image: perimetrix-api:latest
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -170,7 +170,7 @@ services:
   # background jobs and toolbox runs
   worker-default:
     init: true
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     build:
       context: .
       dockerfile: worker/Dockerfile
@@ -204,7 +204,7 @@ services:
   worker-scans:
     init: true
     # built by worker-default
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     shm_size: 512m
     oom_score_adj: 500
     volumes: *worker-volumes
@@ -236,7 +236,7 @@ services:
   worker-control:
     init: true
     # built by worker-default
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     volumes: *worker-volumes
     env_file:
       - .env
@@ -265,7 +265,7 @@ services:
   worker-beat:
     init: true
     # built by worker-default
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     volumes:
       - ./worker/app:/app/app
       - ./shared:/app/shared
@@ -294,7 +294,7 @@ services:
   ct-stream:
     init: true
     # built by worker-default
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     volumes:
       - ./worker/app:/app/app
       - ./shared:/app/shared
@@ -323,7 +323,7 @@ services:
   channels:
     init: true
     # built by api
-    image: rengine-api:latest
+    image: perimetrix-api:latest
     volumes:
       - ./api/app:/app/app
       - ./shared:/app/shared
@@ -354,7 +354,7 @@ services:
 
   flower:
     # built by worker-default
-    image: rengine-worker:latest
+    image: perimetrix-worker:latest
     volumes: *worker-volumes
     profiles: ["debug"]
     ports:

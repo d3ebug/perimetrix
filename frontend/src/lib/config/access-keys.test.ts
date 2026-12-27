@@ -30,7 +30,7 @@ describe('access key vocabulary', () => {
 		expect(EXPIRY_DAYS).toEqual([30, 90, 365, null]);
 		expect(DEFAULT_EXPIRY_DAYS).toBe(90);
 		expect(LIMIT_DETAIL).toBe('An account holds at most 20 access keys.');
-		expect(EXAMPLE_KEY_VARIABLE).toBe('RENGINE_KEY');
+		expect(EXAMPLE_KEY_VARIABLE).toBe('PERIMETRIX_KEY');
 		expect(PROJECT_VARIABLE).toBe('$PROJECT_ID');
 	});
 

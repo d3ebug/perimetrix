@@ -143,7 +143,7 @@ export const NOTIFICATION_PROVIDERS: ProviderMeta[] = [
 			{
 				key: 'from_email',
 				label: 'From address',
-				placeholder: 'rengine@example.com',
+				placeholder: 'perimetrix@example.com',
 				kind: 'text'
 			},
 			{

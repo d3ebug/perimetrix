@@ -1,7 +1,7 @@
 from sqlalchemy import text
 from sqlmodel import select
 
-from app.config import DEFAULT_ADMIN_PASSWORD, settings
+from app.config import DEFAULT_ADMIN_PASSWORD, LEGACY_DEFAULT_ADMIN_PASSWORD, settings
 from app.core.database import async_db_session
 from app.core.security import hash_password
 from app.utils.validation import MIN_PASSWORD_LENGTH
@@ -23,7 +23,10 @@ def check_admin_password() -> None:
     password = settings.ADMIN_PASSWORD
     if settings.DEBUG:
         return
-    if password == DEFAULT_ADMIN_PASSWORD or len(password) < MIN_PASSWORD_LENGTH:
+    if (
+        password in (DEFAULT_ADMIN_PASSWORD, LEGACY_DEFAULT_ADMIN_PASSWORD)
+        or len(password) < MIN_PASSWORD_LENGTH
+    ):
         raise RuntimeError(ADMIN_SEED_REFUSED.format(length=MIN_PASSWORD_LENGTH))
 
 

@@ -37,7 +37,7 @@ body:
   attributes:
     label: Environment
     description: |
-      Paste the output of **Copy details** from **About reNgine** in the user menu, then fill in the lines below.
+      Paste the output of **Copy details** from **About PERIMETRIX** in the user menu, then fill in the lines below.
 
       examples:
         - **Install**: install.sh / install.sh --build / dev compose

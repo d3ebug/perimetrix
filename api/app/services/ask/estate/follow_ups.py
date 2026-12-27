@@ -46,7 +46,7 @@ THESE = re.compile(r"\b(these|them|those|they|of it)\b", re.IGNORECASE)
 
 RULES = """\
 You suggest the next questions a security engineer would ask about an attack surface, \
-after reading one answer. Each question is answered by one query in reNgine's query \
+after reading one answer. Each question is answered by one query in PERIMETRIX's query \
 language, over one dimension.
 
 Write four questions, most useful first. Each one:

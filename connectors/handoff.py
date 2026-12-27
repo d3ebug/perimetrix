@@ -30,7 +30,7 @@ _QUERY_SAFE = _PATH_SAFE + "?"
 _FORM = "application/x-www-form-urlencoded"
 _JSON = "application/json"
 _XML = "application/xml"
-_BOUNDARY = "----reNgineFormBoundary"
+_BOUNDARY = "----PerimetrixFormBoundary"
 _UNSAFE_NAME = frozenset('\r\n"<>&')
 _LABEL_MAX = 120
 
@@ -278,7 +278,7 @@ def from_finding(finding, *, link: str | None = None) -> Handoff | None:
         request=request,
         response=response_message(finding.response),
         notes=_note(
-            f"reNgine · {severity} · {finding.template_id}",
+            f"PERIMETRIX · {severity} · {finding.template_id}",
             finding.template_name,
             cves,
             finding.matched_at,
@@ -301,7 +301,7 @@ def from_asset(asset) -> Handoff:
         request=request,
         response=response_text(asset.raw_response_header, asset.response_body),
         notes=_note(
-            f"reNgine · web asset · {asset.url}",
+            f"PERIMETRIX · web asset · {asset.url}",
             asset.title,
             f"{asset.status_code}" if asset.status_code else None,
         ),
@@ -333,7 +333,7 @@ def from_endpoint(endpoint, response=None) -> Handoff:
             getattr(response, "response_body", None),
         ),
         notes=_note(
-            f"reNgine · endpoint · {endpoint.url}",
+            f"PERIMETRIX · endpoint · {endpoint.url}",
             f"{endpoint.status_code}" if endpoint.status_code else None,
             ", ".join(endpoint.sources or []) or None,
         ),
@@ -370,5 +370,5 @@ def from_candidate(candidate) -> Handoff:
         method=method,
         label=_label(candidate.path or "/"),
         request=request,
-        notes=_note(f"reNgine · browsed through {tool} · {candidate.url}"),
+        notes=_note(f"PERIMETRIX · browsed through {tool} · {candidate.url}"),
     )

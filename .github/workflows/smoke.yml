@@ -28,19 +28,19 @@ jobs:
     env:
       TAG: ${{ inputs.tag || 'edge' }}
       ORIGIN: http://localhost:8080
-      RENGINE_HOME: /home/runner/rengine
+      PERIMETRIX_HOME: /home/runner/perimetrix
     steps:
       - name: 📥 Checkout the git repo
         uses: actions/checkout@v4
 
       - name: 🔑 Generate an administrator password
-        run: echo "RENGINE_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+        run: echo "PERIMETRIX_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
       - name: 📦 Run the installer
-        run: bash install.sh --local --ui-port 8080 --no-api-port --admin-user rengine --admin-email admin@rengine.local --dir "$RENGINE_HOME" --tag "$TAG" < /dev/null
+        run: bash install.sh --local --ui-port 8080 --no-api-port --admin-user perimetrix --admin-email admin@perimetrix.local --dir "$PERIMETRIX_HOME" --tag "$TAG" --image "${{ vars.DOCKERHUB_NAMESPACE }}/perimetrix" < /dev/null
 
       - name: 🩺 Wait for every service
-        working-directory: ${{ env.RENGINE_HOME }}
+        working-directory: ${{ env.PERIMETRIX_HOME }}
         run: |
           for _ in $(seq 1 60); do
             docker compose ps --format '{{.Health}}' | grep -q starting || break
@@ -56,11 +56,11 @@ jobs:
 
       - name: 🔢 Check the image version
         if: ${{ inputs.tag && inputs.tag != 'edge' }}
-        working-directory: ${{ env.RENGINE_HOME }}
+        working-directory: ${{ env.PERIMETRIX_HOME }}
         run: test "$(docker compose exec -T api cat /app/VERSION)" = "${TAG#v}"
 
       - name: 🐘 Check the migration head
-        working-directory: ${{ env.RENGINE_HOME }}
+        working-directory: ${{ env.PERIMETRIX_HOME }}
         run: |
           current="$(docker compose exec -T api uv run alembic current 2>/dev/null | awk '{print $1}')"
           head="$(docker compose exec -T api uv run alembic heads 2>/dev/null | awk '{print $1}')"
@@ -72,11 +72,11 @@ jobs:
         run: |
           curl -sSf "$ORIGIN/" -o /dev/null
           curl -sSf -c "$RUNNER_TEMP/jar" -H 'Content-Type: application/json' \
-            -d "{\"username\":\"rengine\",\"password\":\"$RENGINE_ADMIN_PASSWORD\"}" \
+            -d "{\"username\":\"perimetrix\",\"password\":\"$PERIMETRIX_ADMIN_PASSWORD\"}" \
             "$ORIGIN/api/v1/auth/login" -o /dev/null
-          curl -sSf -b "$RUNNER_TEMP/jar" "$ORIGIN/api/v1/auth/me" | jq -e '.username == "rengine"'
+          curl -sSf -b "$RUNNER_TEMP/jar" "$ORIGIN/api/v1/auth/me" | jq -e '.username == "perimetrix"'
 
       - name: 📜 Service logs on failure
         if: failure()
-        working-directory: ${{ env.RENGINE_HOME }}
+        working-directory: ${{ env.PERIMETRIX_HOME }}
         run: docker compose logs --tail 100

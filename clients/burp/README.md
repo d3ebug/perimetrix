@@ -1,5 +1,7 @@
 # reNgine Connector for Burp Suite
 
+> **PERIMETRIX.** This extension is the reNgine connector, unchanged: the shipped jar, its tab and its menu items still read reNgine, and they work with PERIMETRIX as they do with reNgine. Read reNgine below as PERIMETRIX. The Java sources keep the `io.rengine.connector` package so that the source and the shipped jar stay the same build; renaming them needs a rebuild with `build.sh`.
+
 Sends requests observed in Burp to a reNgine connector. They are recorded as endpoints of the
 target under test. The target's scope is pushed into Burp, and scan-recorded endpoints that were
 not opened are listed.

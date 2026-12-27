@@ -18,6 +18,7 @@
 	import { externalHref } from '$lib/utilities/links';
 	import { writeClipboard } from '$lib/utilities/clipboard';
 	import type { About } from '$lib/types/about';
+	import { UPSTREAM_URL } from '$lib/constants';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -75,7 +76,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content size="lg" class="grid-cols-[minmax(0,1fr)] gap-0 p-0">
 		<Dialog.Header class="border-b px-6 py-4">
-			<Dialog.Title>About reNgine</Dialog.Title>
+			<Dialog.Title>About PERIMETRIX</Dialog.Title>
 			<Dialog.Description class="sr-only"
 				>Version, instance details and bundled tools.</Dialog.Description
 			>
@@ -87,9 +88,19 @@
 					<BrandMark class="size-10" />
 					<div class="flex min-w-0 flex-col gap-0.5">
 						{#if about}
-							<span class="text-base leading-6 font-semibold">reNgine {about.version}</span>
+							<span class="text-base leading-6 font-semibold">PERIMETRIX {about.version}</span>
 							<span class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
 								<span>GPL-3.0</span>
+								<span aria-hidden="true">·</span>
+								<a
+									href={UPSTREAM_URL}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1 hover:text-foreground"
+								>
+									Based on reNgine by Yogesh Ojha
+									<ExternalLink class="size-3" aria-hidden="true" />
+								</a>
 								{#if externalHref(about.release_url)}
 									<span aria-hidden="true">·</span>
 									<a
@@ -117,7 +128,7 @@
 							<Skeleton class="h-5 w-32" />
 							<Skeleton class="h-4 w-40" />
 						{:else}
-							<span class="text-base leading-6 font-semibold">reNgine</span>
+							<span class="text-base leading-6 font-semibold">PERIMETRIX</span>
 						{/if}
 					</div>
 				</div>
@@ -207,15 +218,17 @@
 						Documentation
 						<ExternalLink class="size-3.5" aria-hidden="true" />
 					</a>
-					<a
-						href={externalHref(about.issue_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-					>
-						Report an issue
-						<ExternalLink class="size-3.5" aria-hidden="true" />
-					</a>
+					{#if externalHref(about.issue_url)}
+						<a
+							href={externalHref(about.issue_url)}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+						>
+							Report an issue
+							<ExternalLink class="size-3.5" aria-hidden="true" />
+						</a>
+					{/if}
 				{/if}
 			</div>
 			<Button class="w-full sm:w-auto" disabled={!about} onclick={() => copy()}>

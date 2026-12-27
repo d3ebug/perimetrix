@@ -19,7 +19,7 @@ def _release() -> str:
         return "unknown"
 
 
-APP_NAME = "reNgine"
+APP_NAME = "PERIMETRIX"
 APP_VERSION = _release()
 
 
@@ -92,9 +92,7 @@ class BaseAppSettings(BaseSettings):
     # every outbound call that is not scan traffic: intel feeds, RDAP, RIPEstat
     EGRESS_PROXY_URL: str = ""
     EGRESS_TIMEOUT: float = 30.0
-    EGRESS_USER_AGENT: str = (
-        "Mozilla/5.0 (compatible; reNgine/3.0; +https://github.com/yogeshojha/rengine)"
-    )
+    EGRESS_USER_AGENT: str = "Mozilla/5.0 (compatible; PERIMETRIX/3.0)"
 
     REDIS_HOST: str = "redis"
     REDIS_PORT: int = 6379

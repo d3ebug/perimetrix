@@ -1,7 +1,7 @@
 [project]
 name = "rengine-shared"
 version = "3.0.0"
-description = "reNgine shared code"
+description = "PERIMETRIX shared code"
 requires-python = ">=3.13"
 dependencies = [
     "validators>=0.35.0",

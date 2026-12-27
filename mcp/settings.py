@@ -10,7 +10,7 @@ from shared.utils.datetime import utc_now
 
 PROTOCOL_VERSION = "2025-06-18"
 SUPPORTED_PROTOCOLS: tuple[str, ...] = ("2026-07-28", "2025-06-18", "2025-03-26")
-SERVER_NAME = "rengine"
+SERVER_NAME = "perimetrix"
 HTTP_PATH = "/api/v1/mcp"
 DEFAULT_RATE_LIMIT = 120
 
@@ -67,4 +67,4 @@ def endpoint_url(ui_base: str) -> str:
 
 
 def stdio_command() -> str:
-    return "docker compose exec -T -e RENGINE_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio"
+    return "docker compose exec -T -e PERIMETRIX_MCP_TOKEN api /app/.venv/bin/python -m mcp.stdio"

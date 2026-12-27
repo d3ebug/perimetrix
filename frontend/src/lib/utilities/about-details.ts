@@ -26,7 +26,7 @@ function libraryLine(library: CheckLibrary | null): string {
 /** Markdown for the Environment field of a GitHub issue. */
 export function aboutDetails(about: About): string {
 	const lines = [
-		`- reNgine: ${about.version}`,
+		`- PERIMETRIX: ${about.version}`,
 		`- Mode: ${modeLabel(about.mode)}`,
 		`- Architecture: ${about.architecture ?? NOT_AVAILABLE}`,
 		`- PostgreSQL: ${about.postgres ?? NOT_AVAILABLE}`,

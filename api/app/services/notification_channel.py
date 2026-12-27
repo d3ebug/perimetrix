@@ -256,7 +256,7 @@ def _to_read(channel: NotificationChannel) -> NotificationChannelRead:
 def _test_message(name: str) -> Outbound:
     return Outbound(
         title="Test message",
-        body=f"Channel {name} connected to reNgine.",
+        body=f"Channel {name} connected to PERIMETRIX.",
         severity=NotificationSeverity.INFO.value,
         type=NotificationType.SYSTEM.value,
     )

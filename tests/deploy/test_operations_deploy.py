@@ -30,7 +30,9 @@ _COMPOSE_CALL = re.compile(r"\bdocker compose (?:exec|run)\b")
 _INPUT = re.compile(r"(?:^|\s)<\s*(?:/dev/null|\")")
 
 
-@pytest.mark.parametrize("name", ["scripts/backup.sh", "deploy/rengine", "install.sh"])
+@pytest.mark.parametrize(
+    "name", ["scripts/backup.sh", "deploy/perimetrix", "install.sh"]
+)
 def test_a_compose_call_takes_its_input_from_a_file_never_the_terminal(name):
     commands = _text(name).replace("\\\n", " ").splitlines()
     calls = [
@@ -58,7 +60,7 @@ def test_the_snapshot_dump_reads_no_terminal():
 def test_backup_stages_on_the_archive_disk():
     text = _text("scripts/backup.sh")
     assert "$(mktemp -d)" not in text
-    assert 'WORK="$(mktemp -d -p "$dir" .rengine-stage.XXXXXX)"' in text
+    assert 'WORK="$(mktemp -d -p "$dir" .perimetrix-stage.XXXXXX)"' in text
     assert 'stage "$DEST"' in text
     assert 'stage "$(dirname "$archive")"' in text
 
@@ -116,17 +118,21 @@ def test_master_moves_edge_and_a_release_moves_latest():
 def test_images_reach_both_registries():
     for job in ("build", "publish"):
         env = _workflow("build.yml")["jobs"][job]["env"]
-        assert env["DOCKERHUB_REPO"].startswith("yogeshojha/rengine-")
-        assert env["GHCR_REPO"].startswith("ghcr.io/yogeshojha/rengine-")
+        assert env["DOCKERHUB_REPO"].startswith(
+            "${{ vars.DOCKERHUB_NAMESPACE }}/perimetrix-"
+        )
+        assert env["GHCR_REPO"].startswith(
+            "ghcr.io/${{ vars.GHCR_NAMESPACE }}/perimetrix-"
+        )
 
 
 def test_release_images_take_their_version_from_the_tag():
-    assert "RENGINE_VERSION=${{ steps.version.outputs.value }}" in _text(
+    assert "PERIMETRIX_VERSION=${{ steps.version.outputs.value }}" in _text(
         ".github/workflows/build.yml"
     )
     for dockerfile in ("api/Dockerfile", "worker/Dockerfile"):
         production = _text(dockerfile).split("AS production", 1)[1]
-        assert 'ARG RENGINE_VERSION=""' in production, dockerfile
+        assert 'ARG PERIMETRIX_VERSION=""' in production, dockerfile
         assert "> /app/VERSION" in production, dockerfile
 
 
@@ -191,7 +197,7 @@ def _services_list(text: str) -> str:
 
 
 def test_update_snapshots_and_quiesces_before_it_migrates():
-    update = _text("deploy/rengine").split("\ncmd_update() {", 1)[1]
+    update = _text("deploy/perimetrix").split("\ncmd_update() {", 1)[1]
     update = update.split("\ncmd_scale() {", 1)[0]
     steps = [
         update.index(marker)
@@ -207,10 +213,10 @@ def test_update_snapshots_and_quiesces_before_it_migrates():
 
 
 def test_update_and_restore_stop_the_same_services():
-    assert _services_list(_text("deploy/rengine")) == _services_list(
+    assert _services_list(_text("deploy/perimetrix")) == _services_list(
         _text("scripts/backup.sh")
     )
-    assert _services_list(_text("deploy/rengine")) in _text("install.sh").replace(
+    assert _services_list(_text("deploy/perimetrix")) in _text("install.sh").replace(
         " \\\n   ", ""
     )
 

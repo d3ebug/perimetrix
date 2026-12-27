@@ -82,8 +82,8 @@ def test_images_run_as_one_non_root_user():
     for dockerfile in ("worker/Dockerfile", "api/Dockerfile", "frontend/Dockerfile"):
         text = _text(dockerfile)
         production = text.split("AS production", 1)[1]
-        assert "\nUSER rengine\n" in production, dockerfile
-        assert "ARG RENGINE_UID=10001" in text, dockerfile
+        assert "\nUSER perimetrix\n" in production, dockerfile
+        assert "ARG PERIMETRIX_UID=10001" in text, dockerfile
 
 
 def test_volume_init_owns_every_writable_mount():
@@ -134,8 +134,8 @@ def test_dev_compose_blanks_api_secrets_outside_the_api():
 
 def test_installer_keeps_api_secrets_out_of_env():
     text = _text("install.sh")
-    env = _heredoc(text, 'write_private "$RENGINE_HOME/.env.tmp" <<EOF')
-    api = _heredoc(text, 'write_private "$RENGINE_HOME/api.env.tmp" <<EOF')
+    env = _heredoc(text, 'write_private "$PERIMETRIX_HOME/.env.tmp" <<EOF')
+    api = _heredoc(text, 'write_private "$PERIMETRIX_HOME/api.env.tmp" <<EOF')
     for key in (
         "JWT_SECRET_KEY=",
         "ADMIN_PASSWORD=",
@@ -179,11 +179,11 @@ def test_installer_takes_no_password_as_an_argument():
 def test_installer_writes_secrets_private_from_the_start():
     text = _text("install.sh")
     assert 'write_private() { (umask 077 && rm -f "$1" && cat >"$1"); }' in text
-    assert 'cat >"$RENGINE_HOME/.env.tmp"' not in text
+    assert 'cat >"$PERIMETRIX_HOME/.env.tmp"' not in text
 
 
 def test_password_reset_reads_the_password_inside_the_api_container():
-    reset = _text("deploy/rengine").split("\ncmd_reset_password() {", 1)[1]
+    reset = _text("deploy/perimetrix").split("\ncmd_reset_password() {", 1)[1]
     reset = reset.split("\n}\n", 1)[0]
     assert "read " not in reset
     assert "--remove-2fa) args+=(--remove-2fa) ;;" in reset

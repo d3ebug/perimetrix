@@ -1,4 +1,4 @@
-"""Reset a user's password from the host: rengine reset-password <username>."""
+"""Reset a user's password from the host: perimetrix reset-password <username>."""
 
 import argparse
 import asyncio
@@ -142,7 +142,7 @@ async def run(username: str, *, remove_2fa: bool) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="rengine reset-password")
+    parser = argparse.ArgumentParser(prog="perimetrix reset-password")
     parser.add_argument("username")
     parser.add_argument(
         "--remove-2fa",

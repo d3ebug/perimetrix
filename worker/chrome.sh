@@ -3,7 +3,7 @@
 set -eu
 
 BROWSER=/usr/bin/chromium
-RUN_AS=rengine
+RUN_AS=perimetrix
 
 if [ "$(id -u)" -eq 0 ]; then
   prev=""

@@ -6,7 +6,7 @@ from shared.redis import async_client, sync_client
 
 logger = logging.getLogger(__name__)
 
-REDIS_SSE_CHANNEL = "rengine:sse_events"
+REDIS_SSE_CHANNEL = "perimetrix:sse_events"
 
 
 def _message(channel: str, event_type: str, data: dict[str, Any]) -> str:

@@ -13,7 +13,7 @@ x-api-only: &api-only
 
 x-worker-base: &worker-base
   init: true
-  image: ${RENGINE_IMAGE:-yogeshojha/rengine}-worker:${RENGINE_TAG:-latest}
+  image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-worker:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
   env_file:
     - .env
   environment: *api-only
@@ -142,7 +142,7 @@ services:
 
   # hands the data directories to the image user
   volume-init:
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-worker:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-worker:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     user: "0:0"
     network_mode: none
     cap_drop: [ALL]
@@ -163,11 +163,11 @@ services:
       - >-
         for dir in /app/scan_media /app/vuln-templates /app/wordlists /app/reports-out
         /app/exports-out /app/report-fonts /app/beat-state /app/ct-state;
-        do [ "$$(stat -c %U "$$dir")" = rengine ] || chown -R rengine:rengine "$$dir";
+        do [ "$$(stat -c %u "$$dir")" = 10001 ] || chown -R 10001:10001 "$$dir";
         done
 
   migrate:
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-api:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-api:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     env_file:
       - .env
     environment: *api-only
@@ -181,9 +181,9 @@ services:
         condition: service_healthy
 
   api:
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-api:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-api:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     build:
-      context: ${RENGINE_SRC:-.}
+      context: ${PERIMETRIX_SRC:-${RENGINE_SRC:-.}}
       dockerfile: api/Dockerfile
       target: production
     volumes:
@@ -226,7 +226,7 @@ services:
     <<: *worker-base
     security_opt: *chromium-sandbox
     build:
-      context: ${RENGINE_SRC:-.}
+      context: ${PERIMETRIX_SRC:-${RENGINE_SRC:-.}}
       dockerfile: worker/Dockerfile
       target: production
     command: >
@@ -243,7 +243,7 @@ services:
       retries: 3
       start_period: 30s
 
-  # scan stages, one slot per running stage, replicas set by rengine scale
+  # scan stages, one slot per running stage, replicas set by perimetrix scale
   worker-scans:
     <<: *worker-base
     security_opt: *chromium-sandbox
@@ -305,7 +305,7 @@ services:
   # remote control: long-polls every chat channel that is switched on
   channels:
     init: true
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-api:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-api:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     env_file:
       - .env
     environment: *api-only
@@ -325,7 +325,7 @@ services:
         condition: service_started
 
   flower:
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-worker:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-worker:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     logging: *logging
     profiles: ["debug"]
     ports:
@@ -349,9 +349,9 @@ services:
         condition: service_healthy
 
   frontend:
-    image: ${RENGINE_IMAGE:-yogeshojha/rengine}-frontend:${RENGINE_TAG:-latest}
+    image: ${PERIMETRIX_IMAGE:-${RENGINE_IMAGE:-perimetrix}}-frontend:${PERIMETRIX_TAG:-${RENGINE_TAG:-latest}}
     build:
-      context: ${RENGINE_SRC:-.}
+      context: ${PERIMETRIX_SRC:-${RENGINE_SRC:-.}}
       dockerfile: frontend/Dockerfile
       target: production
     environment:

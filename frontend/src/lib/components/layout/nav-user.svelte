@@ -94,7 +94,7 @@
 					</DropdownMenu.Item>
 					<DropdownMenu.Item onclick={() => (aboutDialogOpen = true)}>
 						<Info class="size-4" />
-						About reNgine
+						About PERIMETRIX
 					</DropdownMenu.Item>
 				</DropdownMenu.Group>
 				<DropdownMenu.Separator />

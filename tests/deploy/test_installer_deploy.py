@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 import subprocess
@@ -61,10 +62,14 @@ def _sandbox(home: Path, script: str, *names: str) -> subprocess.CompletedProces
             "env_get",
             "env_set",
             "published_port",
+            "project_name",
+            "migrate_env_keys",
             *names,
         )
     )
-    return _bash(f'{prelude}\nRENGINE_HOME="{home}"\n{script}', home)
+    return _bash(
+        f'{prelude}\nPERIMETRIX_HOME="{home}"\nPROJECT_NAME=perimetrix\n{script}', home
+    )
 
 
 def _shim(tmp_path: Path, name: str, body: str) -> Path:
@@ -98,7 +103,7 @@ DEPLOY = (
     "recreate_caddy",
 )
 
-DOCKER_LOG = """echo "$* RENGINE_TAG=$RENGINE_TAG" >>"$LOG"
+DOCKER_LOG = """echo "$* PERIMETRIX_TAG=$PERIMETRIX_TAG" >>"$LOG"
 case "$*" in
   *" pull") exit "$PULL" ;;
   *" build "*) exit "${BUILT:-0}" ;;
@@ -113,7 +118,7 @@ def _release(root: Path, label: str) -> Path:
     (root / "deploy").mkdir(parents=True)
     (root / "scripts").mkdir()
     (root / "docker-compose.prod.yml").write_text(f"# {label}\n")
-    (root / "deploy/rengine").write_text(f"# {label}\n")
+    (root / "deploy/perimetrix").write_text(f"# {label}\n")
     (root / "deploy/seccomp-chromium.json").write_text("{}\n")
     (root / "scripts/backup.sh").write_text(f"# {label}\n")
     return root
@@ -144,9 +149,9 @@ def _upgrade(
         )
         (home / "scripts/backup.sh").chmod(0o755)
     (home / "bin").mkdir()
-    shutil.copy(home / "deploy/rengine", home / "bin/rengine")
+    shutil.copy(home / "deploy/perimetrix", home / "bin/perimetrix")
     (home / ".env").write_text(
-        "RENGINE_IMAGE=yogeshojha/rengine\nRENGINE_TAG=3.0.0\nRENGINE_SRC=\n"
+        "PERIMETRIX_IMAGE=perimetrix\nPERIMETRIX_TAG=3.0.0\nPERIMETRIX_SRC=\n"
     )
     (home / "ports.yml").write_text("services: {}\n")
     src = _release(tmp_path / "src", "3.0.1")
@@ -158,9 +163,9 @@ def _upgrade(
         f"{_settings('BUILD_ALONE_BELOW_GB', 'WORKER_SERVICES', 'WORKERS_STOPPED')}\n"
         f"MEM_GB={mem} "
         f'CHECKOUT=0 GIT_TAG=v3.0.1 SRC_DIR="{src}" SCRIPT_DIR="{src}" IMAGE_FLAGGED=0 '
-        f"IMAGE_PREFIX=yogeshojha/rengine BUILD={int(build)} BUILT_SERVICES=(api) "
+        f"IMAGE_PREFIX=perimetrix BUILD={int(build)} BUILT_SERVICES=(api) "
         f"NO_BACKUP={int(not backup)} KEEP_SETTINGS=1 "
-        "RECONFIGURE=0 UPGRADE=0 CLI=rengine STAGED=0 NEXT_COMPOSE=docker-compose.prod.yml\n"
+        "RECONFIGURE=0 UPGRADE=0 CLI=perimetrix STAGED=0 NEXT_COMPOSE=docker-compose.prod.yml\n"
         "refresh_keep\ndeploy",
         *DEPLOY,
     )
@@ -171,13 +176,13 @@ def test_a_failed_pull_leaves_the_install_on_its_release(tmp_path):
     done, home = _upgrade(tmp_path, pull=1)
     assert done.returncode == 1
     assert "The install stays on 3.0.0." in done.stderr
-    assert _env(home / ".env")["RENGINE_TAG"] == "3.0.0"
+    assert _env(home / ".env")["PERIMETRIX_TAG"] == "3.0.0"
     assert (home / "docker-compose.prod.yml").read_text() == "# 3.0.0\n"
-    assert (home / "bin/rengine").read_text() == "# 3.0.0\n"
+    assert (home / "bin/perimetrix").read_text() == "# 3.0.0\n"
     assert not (home / "docker-compose.prod.yml.new").exists()
     log = (tmp_path / "docker.log").read_text()
     assert (
-        "compose -f docker-compose.prod.yml.new -f ports.yml pull RENGINE_TAG=3.0.1"
+        "compose -f docker-compose.prod.yml.new -f ports.yml pull PERIMETRIX_TAG=3.0.1"
         in log
     )
     assert "up -d" not in log
@@ -186,9 +191,9 @@ def test_a_failed_pull_leaves_the_install_on_its_release(tmp_path):
 def test_a_pulled_release_replaces_the_files_before_the_start(tmp_path):
     done, home = _upgrade(tmp_path, pull=0)
     assert done.returncode == 0, done.stderr
-    assert _env(home / ".env")["RENGINE_TAG"] == "3.0.1"
+    assert _env(home / ".env")["PERIMETRIX_TAG"] == "3.0.1"
     assert (home / "docker-compose.prod.yml").read_text() == "# 3.0.1\n"
-    assert (home / "bin/rengine").read_text() == "# 3.0.1\n"
+    assert (home / "bin/perimetrix").read_text() == "# 3.0.1\n"
     assert not (home / "docker-compose.prod.yml.new").exists()
     log = (tmp_path / "docker.log").read_text()
     assert log.index(" pull ") < log.index("compose stop")
@@ -198,9 +203,9 @@ def test_a_pulled_release_replaces_the_files_before_the_start(tmp_path):
 def test_a_failed_start_after_an_upgrade_names_the_way_back(tmp_path):
     done, home = _upgrade(tmp_path, pull=0, up=1, backup=True)
     assert done.returncode == 1
-    assert "To return to 3.0.0: rengine update v3.0.0 --no-backup" in done.stderr
+    assert "To return to 3.0.0: perimetrix update v3.0.0 --no-backup" in done.stderr
     snapshot = home / "backups/rengine-20261123T000000Z-db.tar"
-    assert f"The database before the update: rengine restore {snapshot}" in (
+    assert f"The database before the update: perimetrix restore {snapshot}" in (
         done.stderr
     )
     assert "the update to 3.0.1 did not complete" in done.stderr
@@ -213,7 +218,7 @@ def test_a_failed_start_after_a_source_build_names_the_checkout(tmp_path):
         "To return to 3.0.0: check out v3.0.0, then run install.sh --build --no-backup"
         in done.stderr
     )
-    assert "rengine restore" not in done.stderr
+    assert "perimetrix restore" not in done.stderr
     assert "the update to 3.0.1 did not complete" in done.stderr
 
 
@@ -226,7 +231,7 @@ def test_a_build_below_12_gb_stops_the_workers_before_it_builds(tmp_path):
     log = (tmp_path / "docker.log").read_text()
     assert log.index(_WORKERS) < log.index(" build api")
     assert log.index(" build api") < log.index("compose stop api")
-    assert _env(home / ".env")["RENGINE_SRC"]
+    assert _env(home / ".env")["PERIMETRIX_SRC"]
 
 
 def test_a_build_with_12_gb_keeps_the_workers_running(tmp_path):
@@ -244,7 +249,7 @@ def test_a_failed_build_starts_the_stopped_workers_again(tmp_path):
         "compose start worker-default worker-scans worker-control worker-beat"
     )
     assert "builder prune" not in log
-    assert _env(home / ".env")["RENGINE_TAG"] == "3.0.0"
+    assert _env(home / ".env")["PERIMETRIX_TAG"] == "3.0.0"
 
 
 def test_a_build_clears_the_build_cache_once_the_stack_starts(tmp_path):
@@ -320,7 +325,7 @@ IP_PORTS = (
 def test_ui_port_and_no_api_port_reconfigure_a_kept_install(tmp_path):
     done, published = _ports(
         tmp_path,
-        "PUBLIC_ORIGIN=https://10.0.0.5\nRENGINE_HOST=\nTLS_MODE=ip\n",
+        "PUBLIC_ORIGIN=https://10.0.0.5\nPERIMETRIX_HOST=\nTLS_MODE=ip\n",
         IP_PORTS,
         "UI_PORT=8443 API_PORT= API_FLAGGED=0 NO_API=1",
     )
@@ -333,7 +338,7 @@ def test_ui_port_and_no_api_port_reconfigure_a_kept_install(tmp_path):
 def test_api_port_on_a_kept_own_certificate_install_keeps_the_certificate(tmp_path):
     done, published = _ports(
         tmp_path,
-        "PUBLIC_ORIGIN=https://rengine.corp\nRENGINE_HOST=\nTLS_MODE=cert\n",
+        "PUBLIC_ORIGIN=https://rengine.corp\nPERIMETRIX_HOST=\nTLS_MODE=cert\n",
         IP_PORTS,
         "UI_PORT= API_PORT=9000 API_FLAGGED=1 NO_API=0",
     )
@@ -346,7 +351,7 @@ def test_api_port_on_a_kept_own_certificate_install_keeps_the_certificate(tmp_pa
 def test_ui_port_on_a_kept_domain_install_is_refused(tmp_path):
     done, _ = _ports(
         tmp_path,
-        "PUBLIC_ORIGIN=https://asm.example.com\nRENGINE_HOST=asm.example.com\n"
+        "PUBLIC_ORIGIN=https://asm.example.com\nPERIMETRIX_HOST=asm.example.com\n"
         "TLS_MODE=domain\n",
         'services:\n  caddy:\n    ports:\n      - "0.0.0.0:443:443"\n',
         "UI_PORT=8443 API_PORT= API_FLAGGED=0 NO_API=0",
@@ -434,7 +439,7 @@ def test_ports_are_checked_before_anything_is_written():
 # ---------- the docker network ----------
 
 NETWORK = """case "$*" in
-  "network inspect rengine3_default") exit "$OURS" ;;
+  "network inspect perimetrix_default") exit "$OURS" ;;
   "network ls -q") echo n1 ;;
   "network inspect"*) printf '%b' "$NETS" ;;
 esac
@@ -466,7 +471,7 @@ def _subnet(
     [
         ("", "", "172.29.0.0/24 172.29.0.253"),
         (
-            "rengine3_default 172.29.0.0/24 \\n",
+            "perimetrix_default 172.29.0.0/24 \\n",
             "172.29.0.0/24 dev br-abc proto kernel scope link src 172.29.0.1 linkdown\\n"
             "172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1\\n",
             "172.29.0.0/24 172.29.0.253",
@@ -543,7 +548,7 @@ def test_a_kept_install_names_where_the_initial_password_is(tmp_path):
     done = _sandbox(
         tmp_path,
         "KEEP_SETTINGS=1 RECONFIGURE=0 MODE=local PUBLIC_ORIGIN=http://localhost:8080 "
-        "API_PORT= CLI=rengine\nsummary",
+        "API_PORT= CLI=perimetrix\nsummary",
         "initial_password",
         "summary",
     )
@@ -565,7 +570,7 @@ def test_a_kept_install_names_the_initial_password_when_the_api_is_silent(tmp_pa
         tmp_path,
         "curl() { return 1; }\nsleep() { :; }\n"
         "KEEP_SETTINGS=1 RECONFIGURE=0 GENERATED_PASSWORD=0 MODE=local "
-        "PUBLIC_ORIGIN=http://localhost:8080 CLI=rengine\nwait_healthy",
+        "PUBLIC_ORIGIN=http://localhost:8080 CLI=perimetrix\nwait_healthy",
         "initial_password",
         "wait_healthy",
     )
@@ -581,7 +586,7 @@ def test_a_generated_password_is_changed_on_profile(tmp_path):
     done = _sandbox(
         tmp_path,
         "KEEP_SETTINGS=0 RECONFIGURE=0 GENERATED_PASSWORD=1 MODE=local "
-        "PUBLIC_ORIGIN=http://localhost:8080 API_PORT= CLI=rengine "
+        "PUBLIC_ORIGIN=http://localhost:8080 API_PORT= CLI=perimetrix "
         "ADMIN_USERNAME=rengine ADMIN_PASSWORD=0a1b2c3d4e5f6a7b8c\nsummary",
         "summary",
     )
@@ -599,7 +604,7 @@ def test_only_a_new_install_points_to_setup_in_the_browser(
     done = _sandbox(
         tmp_path,
         f"KEEP_SETTINGS={kept} RECONFIGURE={reconfigured} GENERATED_PASSWORD=0 "
-        "MODE=local PUBLIC_ORIGIN=http://localhost:8080 API_PORT= CLI=rengine "
+        "MODE=local PUBLIC_ORIGIN=http://localhost:8080 API_PORT= CLI=perimetrix "
         "ADMIN_USERNAME=rengine\nsummary",
         "initial_password",
         "summary",
@@ -609,7 +614,7 @@ def test_only_a_new_install_points_to_setup_in_the_browser(
     assert ("Setup continues in the browser" in done.stdout) is printed
 
 
-def test_every_run_of_the_installer_links_the_rengine_command():
+def test_every_run_of_the_installer_links_the_perimetrix_command():
     text = _text("install.sh")
     main = _function(text, "main")
     keep = main.split("    kept_reachability\n", 1)[1].split("\n    deploy\n", 1)[0]
@@ -622,23 +627,23 @@ def test_every_run_of_the_installer_links_the_rengine_command():
 @pytest.mark.parametrize(
     ("src", "cli", "manage", "update"),
     [
-        ("", "rengine", "rengine update", None),
+        ("", "perimetrix", "perimetrix update", None),
         (
             "/home/ops/rengine",
-            "sudo rengine",
-            "sudo rengine status, sudo rengine logs, sudo rengine backup",
+            "sudo perimetrix",
+            "sudo perimetrix status, sudo perimetrix logs, sudo perimetrix backup",
             "cd /home/ops/rengine && git pull && sudo bash install.sh --build",
         ),
         (
             "/srv/rengine",
-            "rengine",
-            "rengine status, rengine logs, rengine backup",
+            "perimetrix",
+            "perimetrix status, perimetrix logs, perimetrix backup",
             "cd /srv/rengine && git pull && bash install.sh --build",
         ),
     ],
 )
 def test_a_source_install_is_told_how_to_update(tmp_path, src, cli, manage, update):
-    (tmp_path / ".env").write_text(f"RENGINE_SRC={src}\n")
+    (tmp_path / ".env").write_text(f"PERIMETRIX_SRC={src}\n")
     done = _sandbox(
         tmp_path,
         "KEEP_SETTINGS=0 RECONFIGURE=0 GENERATED_PASSWORD=0 MODE=local "
@@ -668,7 +673,7 @@ def test_admin_flags_on_an_existing_install_name_profile(tmp_path):
     )
 
 
-# ---------- rengine update ----------
+# ---------- perimetrix update ----------
 
 CURL = """case "$*" in
   *api.github.com*) echo '{"tag_name": "'"$LATEST"'"}' ;;
@@ -679,13 +684,13 @@ esac
 
 def _update(tmp_path: Path, current: str, latest: str) -> subprocess.CompletedProcess:
     (tmp_path / "bin").mkdir()
-    shutil.copy(ROOT / "deploy/rengine", tmp_path / "bin/rengine")
-    (tmp_path / ".env").write_text(f"RENGINE_TAG={current}\nRENGINE_SRC=\n")
+    shutil.copy(ROOT / "deploy/perimetrix", tmp_path / "bin/perimetrix")
+    (tmp_path / ".env").write_text(f"PERIMETRIX_TAG={current}\nPERIMETRIX_SRC=\n")
     (tmp_path / "api.env").write_text("")
     shim = _shim(tmp_path, "curl", CURL)
     _shim(tmp_path, "docker", f'echo "$*" >>"{tmp_path}/docker.log"\n')
     return _bash(
-        f'PATH="{shim}:$PATH" LATEST={latest} bash bin/rengine update', tmp_path
+        f'PATH="{shim}:$PATH" LATEST={latest} bash bin/perimetrix update', tmp_path
     )
 
 
@@ -702,3 +707,98 @@ def test_update_moves_a_prerelease_to_its_release(tmp_path):
     done = _update(tmp_path, "3.0.0-rc.2", "v3.0.0")
     assert "Updating 3.0.0-rc.2 to 3.0.0" in done.stdout
     assert "older than the installed" not in done.stderr
+
+
+# ---------- installs from before the PERIMETRIX rename ----------
+
+
+def test_an_older_env_takes_the_new_key_names_and_keeps_its_values(tmp_path):
+    (tmp_path / ".env").write_text(
+        "COMPOSE_PROJECT_NAME=rengine3\nRENGINE_IMAGE=yogeshojha/rengine\n"
+        "RENGINE_TAG=3.0.0\nRENGINE_SRC=\nRENGINE_HOST=asm.example.com\n"
+        "POSTGRES_USER=rengine\nPOSTGRES_DB=rengine\n"
+    )
+    done = _sandbox(
+        tmp_path,
+        f'migrate_env_keys "{tmp_path}/.env"\nmigrate_env_keys "{tmp_path}/.env"',
+    )
+    assert done.returncode == 0, done.stderr
+    env = _env(tmp_path / ".env")
+    assert not [key for key in env if key.startswith("RENGINE_")]
+    assert env["PERIMETRIX_IMAGE"] == "yogeshojha/rengine"
+    assert env["PERIMETRIX_TAG"] == "3.0.0"
+    assert env["PERIMETRIX_SRC"] == ""
+    assert env["PERIMETRIX_HOST"] == "asm.example.com"
+    # the database and the compose project keep the names their volumes carry
+    assert env["COMPOSE_PROJECT_NAME"] == "rengine3"
+    assert env["POSTGRES_USER"] == env["POSTGRES_DB"] == "rengine"
+
+
+def test_a_new_key_wins_over_an_older_one(tmp_path):
+    (tmp_path / ".env").write_text("RENGINE_TAG=3.0.0\nPERIMETRIX_TAG=3.0.2\n")
+    done = _sandbox(tmp_path, f'migrate_env_keys "{tmp_path}/.env"')
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / ".env").read_text() == "PERIMETRIX_TAG=3.0.2\n"
+
+
+@pytest.mark.parametrize(
+    ("stored", "project"),
+    [("COMPOSE_PROJECT_NAME=rengine3\n", "rengine3"), ("", "perimetrix")],
+)
+def test_the_compose_project_is_the_one_the_install_stored(tmp_path, stored, project):
+    (tmp_path / ".env").write_text(stored)
+    done = _sandbox(tmp_path, "project_name")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == project
+
+
+def test_an_older_install_keeps_its_network_out_of_the_taken_subnets(tmp_path):
+    (tmp_path / ".env").write_text("COMPOSE_PROJECT_NAME=rengine3\n")
+    done = _subnet(tmp_path, "rengine3_default 172.29.0.0/24 \\n", "")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "172.29.0.0/24 172.29.0.253"
+
+
+def test_a_new_install_writes_the_new_names():
+    env = _text("install.sh").split(
+        'write_private "$PERIMETRIX_HOME/.env.tmp" <<EOF', 1
+    )[1]
+    env = env.split("\nEOF", 1)[0]
+    assert "COMPOSE_PROJECT_NAME=$PROJECT_NAME" in env
+    assert "POSTGRES_USER=perimetrix" in env
+    assert "POSTGRES_DB=perimetrix" in env
+    assert "RENGINE_" not in env
+
+
+def test_an_install_from_before_the_rename_stays_in_its_directory(tmp_path):
+    text = _text("install.sh")
+    block = text.split('if [ -z "$PERIMETRIX_HOME" ]; then', 1)[1].split("\nfi\n", 1)[0]
+    # the root default under /opt is moved into the sandbox
+    block = block.replace('"/opt/', f'"{tmp_path}/opt/')
+    script = (
+        f'PERIMETRIX_HOME=""\nHOME="{tmp_path}"\nif [ -z "$PERIMETRIX_HOME" ]; then{block}\nfi\n'
+        'echo "$PERIMETRIX_HOME"'
+    )
+    base = tmp_path / "opt" if os.geteuid() == 0 else tmp_path
+    fresh = _bash(script, tmp_path)
+    assert fresh.returncode == 0, fresh.stderr
+    assert fresh.stdout.strip() == str(base / "perimetrix")
+    legacy = base / "rengine"
+    legacy.mkdir(parents=True)
+    (legacy / ".env").write_text("COMPOSE_FILE=docker-compose.prod.yml:ports.yml\n")
+    kept = _bash(script, tmp_path)
+    assert kept.returncode == 0, kept.stderr
+    assert kept.stdout.strip() == str(legacy)
+
+
+def test_a_new_install_without_build_or_image_is_refused():
+    main = _function(_text("install.sh"), "main")
+    assert '[ "$BUILD" -eq 1 ] || [ "$IMAGE_FLAGGED" -eq 1 ]' in main
+    assert main.index("IMAGE_FLAGGED") < main.index("check_collisions")
+
+
+def test_the_older_command_name_points_at_the_new_cli():
+    assert (ROOT / "deploy/rengine").is_symlink()
+    assert str((ROOT / "deploy/rengine").readlink()) == "perimetrix"
+    copy = _function(_text("install.sh"), "copy_release")
+    assert 'ln -sfn perimetrix "$PERIMETRIX_HOME/bin/rengine"' in copy

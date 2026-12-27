@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BASE = os.environ.get("RENGINE_URL", "http://127.0.0.1:8000")
+BASE = os.environ.get("PERIMETRIX_URL", "http://127.0.0.1:8000")
 PREFIX = "/api/v1"
 SLOW_SECONDS = float(os.environ.get("SLOW_SECONDS", "10"))
 PAUSE = float(os.environ.get("PAUSE", "0.15"))
@@ -46,8 +46,8 @@ class Client:
 
     def login(self) -> None:
         body = {
-            "username": os.environ["RENGINE_USER"],
-            "password": os.environ["RENGINE_PASSWORD"],
+            "username": os.environ["PERIMETRIX_USER"],
+            "password": os.environ["PERIMETRIX_PASSWORD"],
         }
         self.call("POST", "/auth/login", body=body)
 

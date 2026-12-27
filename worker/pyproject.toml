@@ -1,7 +1,7 @@
 [project]
 name = "rengine-worker"
 version = "3.0.0"
-description = "reNgine Worker: Celery background tasks for reconnaissance"
+description = "PERIMETRIX Worker: Celery background tasks for reconnaissance"
 requires-python = ">=3.13"
 dependencies = [
     "anthropic>=0.69.0",

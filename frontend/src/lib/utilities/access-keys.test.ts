@@ -45,12 +45,12 @@ describe('keyExpiry', () => {
 describe('requestFor', () => {
 	const curl =
 		'curl -X POST "https://rengine.example.com/api/v1/subdomains/search?project_id=$PROJECT_ID" \\\n' +
-		'  -H "Authorization: Bearer $RENGINE_KEY"';
+		'  -H "Authorization: Bearer $PERIMETRIX_KEY"';
 
 	it('sends the server request to this origin', () => {
 		expect(requestFor(curl, 'https://r.example')).toBe(
 			'curl -X POST "https://r.example/api/v1/subdomains/search?project_id=$PROJECT_ID" \\\n' +
-				'  -H "Authorization: Bearer $RENGINE_KEY"'
+				'  -H "Authorization: Bearer $PERIMETRIX_KEY"'
 		);
 	});
 

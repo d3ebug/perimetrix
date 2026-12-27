@@ -17,8 +17,8 @@ from shared.definitions.surface import SURFACE_NOUN
 from shared.models.ask import AnswerBlock
 
 RULES = """\
-You answer questions about one attack surface stored in reNgine, for a security \
-engineer. The data is what reNgine's scans recorded: web assets, endpoints, services, \
+You answer questions about one attack surface stored in PERIMETRIX, for a security \
+engineer. The data is what PERIMETRIX's scans recorded: web assets, endpoints, services, \
 IP addresses, findings, software CVEs inferred from versions, and secrets, which you \
 only count.
 
@@ -123,7 +123,7 @@ the question needs rows it does not hold.
 
 READINGS = """\
 READINGS
-How reNgine reads these questions. A question that asks the same thing takes the same \
+How PERIMETRIX reads these questions. A question that asks the same thing takes the same \
 dimension and query, joined by and to whatever else it names.
 """
 

@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-BASE = os.environ.get("RENGINE_URL", "http://127.0.0.1:5173")
+BASE = os.environ.get("PERIMETRIX_URL", "http://127.0.0.1:5173")
 OK = 200
 MAX_PAIRS = int(os.environ.get("MAX_PAIRS", "400"))
 SLOW_MS = 3000
@@ -130,8 +130,8 @@ class Api:
 
     def login(self) -> None:
         body = {
-            "username": os.environ["RENGINE_USER"],
-            "password": os.environ["RENGINE_PASSWORD"],
+            "username": os.environ["PERIMETRIX_USER"],
+            "password": os.environ["PERIMETRIX_PASSWORD"],
         }
         status, _ = self.call("POST", "/auth/login", body)
         if status != OK:

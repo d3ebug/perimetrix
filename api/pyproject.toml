@@ -1,7 +1,7 @@
 [project]
 name = "rengine-api"
 version = "3.0.0"
-description = "reNgine: FastAPI backend"
+description = "PERIMETRIX: FastAPI backend"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.18.3",

@@ -32,13 +32,13 @@ from shared.definitions.workers import (
     STOPPED_GRACE_SECONDS,
 )
 from shared.logging import get_logger
-from shared.logging import setup_logging as setup_rengine_logging
+from shared.logging import setup_logging as setup_app_logging
 from shared.services.scan_resolve import scrub_error
 from shared.utils.fork import release_sockets_to
 
 logger = get_logger(__name__)
 
-celery_app = Celery("rengine")
+celery_app = Celery("perimetrix")
 
 
 _VISIBILITY_TIMEOUT = settings.TASK_HARD_TIME_LIMIT + 3600
@@ -310,7 +310,7 @@ celery_app.conf.beat_schedule = {
 @setup_logging.connect
 def configure_logging(loglevel: int, **kwargs) -> None:  # noqa: ARG001
     """Configure logging for Celery workers."""
-    setup_rengine_logging(level=settings.LOG_LEVEL)
+    setup_app_logging(level=settings.LOG_LEVEL)
 
 
 @worker_before_create_process.connect

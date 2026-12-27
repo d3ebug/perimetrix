@@ -5,7 +5,7 @@ PACKAGES = api shared reports worker stages tools toolbox interest mcp channels 
 RUFF ?= uvx ruff@0.14.14
 
 help:
-	@echo "reNgine 3.0 Dev Commands"
+	@echo "PERIMETRIX 3.0 Dev Commands"
 	@echo ""
 	@echo "  Docker:"
 	@echo "    make up              Start all services"

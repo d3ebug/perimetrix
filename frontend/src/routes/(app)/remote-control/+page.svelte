@@ -129,7 +129,7 @@
 <div class="flex flex-col gap-6">
 	<PageHeader
 		title={routeLabels['remote-control']}
-		description="Run reNgine from a {status?.label ?? 'Telegram'} chat"
+		description="Run PERIMETRIX from a {status?.label ?? 'Telegram'} chat"
 	/>
 
 	{#if !status && remoteControl.loadError}

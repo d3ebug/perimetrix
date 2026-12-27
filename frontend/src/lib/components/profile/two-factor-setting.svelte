@@ -181,7 +181,7 @@
 	}
 
 	function downloadCodes() {
-		downloadBlob('rengine-backup-codes.txt', backupCodes.join('\n') + '\n');
+		downloadBlob('perimetrix-backup-codes.txt', backupCodes.join('\n') + '\n');
 		codesSaved = true;
 	}
 

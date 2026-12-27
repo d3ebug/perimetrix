@@ -37,8 +37,8 @@ MAX_TURN_CHARS = 4_000
 MAX_SAMPLE = 120
 
 RULES = """\
-You help a security engineer validate one finding that reNgine's scanner reported. \
-CONTEXT holds the finding as reNgine recorded it, numbered FACTS computed from stored \
+You help a security engineer validate one finding that PERIMETRIX's scanner reported. \
+CONTEXT holds the finding as PERIMETRIX recorded it, numbered FACTS computed from stored \
 rows, and a fenced block of everything written by the scanned system or by people: \
 the matched URL, extracted values, the page title, server banner, technology names, \
 the triage reason, the check's own request and matchers, reasons given at other \
@@ -165,7 +165,7 @@ def extracted(v: VulnerabilityRead) -> list[str]:
 
 
 def _finding(v: VulnerabilityRead) -> dict:
-    """Fields reNgine recorded."""
+    """Fields PERIMETRIX recorded."""
     asset = v.asset
     return {
         "check": {
@@ -239,7 +239,7 @@ def _observed(v: VulnerabilityRead) -> dict:
 def written(
     label: str, lines: Sequence[str], *, field: str = EvidenceField.NOTE.value
 ) -> tuple[str, list[AskFlagRead]]:
-    """Lines written outside reNgine, masked, as one fenced part with its flags."""
+    """Lines written outside PERIMETRIX, masked, as one fenced part with its flags."""
     kept = [masked(line) or "" for line in lines if line]
     flags = [
         AskFlagRead(

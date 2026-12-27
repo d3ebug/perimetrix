@@ -30,7 +30,7 @@ Authorization: Bearer rngconn_…
 
 [{"kind": "organizer", "url": "https://target/api", "method": "POST", "label": "CVE-2021-44228",
   "request": "POST /api HTTP/1.1\r\nHost: target\r\n…", "response": "HTTP/1.1 200 OK\r\n…",
-  "notes": "reNgine · Critical · CVE-2021-44228\n…", "color": "red"}]
+  "notes": "PERIMETRIX · Critical · CVE-2021-44228\n…", "color": "red"}]
 ```
 
 Each action is delivered once. `kind` is an `ActionKind`: `repeater`, `intruder`, `organizer` or

@@ -52,7 +52,12 @@ def test_the_finding_says_what_it_did_and_did_not_establish():
 
 
 def test_the_scanner_has_a_label():
-    assert SCANNER_LABELS[Scanner.RENGINE.value] == "reNgine"
+    assert SCANNER_LABELS[Scanner.RENGINE.value] == "PERIMETRIX"
+
+
+def test_the_scanner_value_stored_on_findings_is_kept():
+    # findings, fingerprints and triage from earlier scans match on this value
+    assert Scanner.RENGINE.value == "rengine"
 
 
 def test_the_stage_sends_nothing_and_produces_findings():

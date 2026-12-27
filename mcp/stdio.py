@@ -13,13 +13,20 @@ from mcp.protocol import parse_failure
 from mcp.transport import handle_request
 from shared.config import base_settings
 
-TOKEN_VAR = "RENGINE_MCP_TOKEN"  # noqa: S105
+TOKEN_VAR = "PERIMETRIX_MCP_TOKEN"  # noqa: S105
+# the variable of releases before the rename, read when the new one is unset
+LEGACY_TOKEN_VAR = "RENGINE_MCP_TOKEN"  # noqa: S105
+
+
+def service_token() -> str:
+    """The token from PERIMETRIX_MCP_TOKEN, or from its name before the rename."""
+    return (os.environ.get(TOKEN_VAR) or os.environ.get(LEGACY_TOKEN_VAR, "")).strip()
 
 
 async def _serve() -> None:
     from app.core.database import async_db_session  # noqa: PLC0415
 
-    token = os.environ.get(TOKEN_VAR, "").strip()
+    token = service_token()
     ui_base = base_settings().ui_base_url
     loop = asyncio.get_running_loop()
 

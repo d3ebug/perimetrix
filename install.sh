@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
-# install reNgine: docker compose stack behind caddy, guided or via --help flags
+# install PERIMETRIX: docker compose stack behind caddy, guided or via --help flags
 set -euo pipefail
 
-REPO="yogeshojha/rengine"
-IMAGE_PREFIX="yogeshojha/rengine"
+# the GitHub repository (owner/name) that publishes PERIMETRIX releases and source
+# archives. Unset, an install is built from a checkout with --build.
+REPO="${PERIMETRIX_REPOSITORY:-}"
+# images are built locally under this prefix unless --image names a registry
+LOCAL_IMAGE_PREFIX="perimetrix"
+IMAGE_PREFIX="$LOCAL_IMAGE_PREFIX"
+# the prefix installs from before the rename stored, which holds upstream reNgine images
+LEGACY_IMAGE_PREFIX="yogeshojha/rengine"
+# the compose project of a new install, and of an install from before the rename
+PROJECT_NAME="perimetrix"
+LEGACY_PROJECT_NAME="rengine3"
 DOCKER_SUBNET="172.29.0.0/24"
 CADDY_ADDR="172.29.0.253"
 PORT_START_FILE=/proc/sys/net/ipv4/ip_unprivileged_port_start
@@ -135,7 +144,7 @@ env_get() { grep -E "^$1=" "$2" 2>/dev/null | head -1 | cut -d= -f2-; }
 
 # the host port ports.yml maps to a container port
 published_port() {
-  sed -n "s/^ *- \"\([0-9.]*:\)\{0,1\}\([0-9]*\):$1\"\$/\2/p" "$RENGINE_HOME/ports.yml" 2>/dev/null | head -1
+  sed -n "s/^ *- \"\([0-9.]*:\)\{0,1\}\([0-9]*\):$1\"\$/\2/p" "$PERIMETRIX_HOME/ports.yml" 2>/dev/null | head -1
 }
 
 published_ui_port() {
@@ -156,7 +165,7 @@ valid_hostname() { [[ "$1" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$ ]]; }
 # ---------- flags ----------
 
 MODE=""
-RENGINE_HOST=""
+PERIMETRIX_HOST=""
 SERVER_IP=""
 SERVER_HOST=""
 UI_PORT=""
@@ -169,7 +178,7 @@ ACME_EMAIL=""
 TLS_CERT=""
 TLS_KEY=""
 TLS_CLI=""
-RENGINE_HOME=""
+PERIMETRIX_HOME=""
 GIT_TAG=""
 BUILD=0
 NO_START=0
@@ -199,28 +208,30 @@ Options
   --ui-port <port>      published UI port, fixed at 443 for Let's Encrypt
   --api-port <port>     publish the API over plain HTTP on 127.0.0.1
   --no-api-port         stop publishing the API port
-  --admin-user <name>   first administrator, default rengine
+  --admin-user <name>   first administrator, default perimetrix
   --admin-email <mail>
   --admin-password-stdin
                         read the administrator password from stdin
   --acme-email <mail>   Let's Encrypt account email
   --dir <path>          install directory
   --tag <tag>           release to install, default the latest
-  --image <prefix>      image repository prefix, default yogeshojha/rengine
-                        ghcr.io/yogeshojha/rengine holds the same images
+  --image <prefix>      image repository prefix to pull from, such as
+                        ghcr.io/<owner>/perimetrix. Without it, pass --build
   --build               build images from this checkout instead of pulling
   --no-start            write the configuration and stop
   --no-backup           skip the database snapshot taken before an upgrade
   --force               skip the memory, disk and port checks
 
 Environment
-  RENGINE_ADMIN_PASSWORD  administrator password, default a generated one
+  PERIMETRIX_ADMIN_PASSWORD  administrator password, default a generated one
+                        RENGINE_ADMIN_PASSWORD is read when it is unset
+  PERIMETRIX_REPOSITORY  owner/name of the GitHub repository with releases
 EOF
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --domain) MODE=domain; RENGINE_HOST="${2:?--domain needs a name}"; shift ;;
+    --domain) MODE=domain; PERIMETRIX_HOST="${2:?--domain needs a name}"; shift ;;
     --ip)
       MODE=ip
       if [ $# -gt 1 ] && [[ "${2}" != --* ]]; then SERVER_IP="$2"; shift; fi ;;
@@ -234,7 +245,7 @@ while [ $# -gt 0 ]; do
     --acme-email) ACME_EMAIL="${2:?}"; shift ;;
     --tls-cert) TLS_CERT="${2:?--tls-cert needs a file}"; shift ;;
     --tls-key) TLS_KEY="${2:?--tls-key needs a file}"; shift ;;
-    --dir) RENGINE_HOME="${2:?}"; shift ;;
+    --dir) PERIMETRIX_HOME="${2:?}"; shift ;;
     --tag) GIT_TAG="${2:?}"; shift ;;
     --image) IMAGE_PREFIX="${2:?--image needs a repository prefix}"; IMAGE_FLAGGED=1; shift ;;
     --build) BUILD=1 ;;
@@ -251,8 +262,8 @@ done
 [ -z "$GIT_TAG" ] || valid_tag "$GIT_TAG" || die "not a release tag: $GIT_TAG"
 [ -z "$ACME_EMAIL" ] || valid_email "$ACME_EMAIL" || die "not an email address: $ACME_EMAIL"
 
-ADMIN_PASSWORD="${RENGINE_ADMIN_PASSWORD:-}"
-unset RENGINE_ADMIN_PASSWORD
+ADMIN_PASSWORD="${PERIMETRIX_ADMIN_PASSWORD:-${RENGINE_ADMIN_PASSWORD:-}}"
+unset PERIMETRIX_ADMIN_PASSWORD RENGINE_ADMIN_PASSWORD
 if [ "$PASSWORD_STDIN" -eq 1 ]; then
   [ -n "$SCRIPT_DIR" ] || die "--admin-password-stdin needs install.sh saved to a file"
   [ -t 0 ] && die "--admin-password-stdin reads the password from a pipe or a file"
@@ -265,7 +276,7 @@ if [ -n "$TLS_CERT$TLS_KEY" ]; then
   [ -n "$TLS_CERT" ] || die "--tls-key needs --tls-cert"
   [ -n "$TLS_KEY" ] || die "--tls-cert needs --tls-key"
   case "$MODE" in
-    domain) SERVER_HOST="$RENGINE_HOST"; RENGINE_HOST="" ;;
+    domain) SERVER_HOST="$PERIMETRIX_HOST"; PERIMETRIX_HOST="" ;;
     ip) SERVER_HOST="$SERVER_IP"; SERVER_IP="" ;;
     "") [ "$INTERACTIVE" -eq 1 ] || die "--tls-cert needs --domain <name> or --ip [address] to name the host" ;;
     *) die "--tls-cert needs --domain <name> or --ip [address] to name the host" ;;
@@ -290,13 +301,21 @@ fi
 
 [ "$BUILD" -eq 1 ] && [ "$CHECKOUT" -eq 0 ] && die "--build needs a repository checkout"
 
-if [ -z "$RENGINE_HOME" ]; then
-  if [ "$(id -u)" -eq 0 ]; then RENGINE_HOME="/opt/rengine"; else RENGINE_HOME="$HOME/rengine"; fi
+if [ -z "$PERIMETRIX_HOME" ]; then
+  if [ "$(id -u)" -eq 0 ]; then
+    PERIMETRIX_HOME="/opt/perimetrix"; LEGACY_HOME="/opt/rengine"
+  else
+    PERIMETRIX_HOME="$HOME/perimetrix"; LEGACY_HOME="$HOME/rengine"
+  fi
+  # an install from before the rename stays in its directory
+  if [ ! -e "$PERIMETRIX_HOME" ] && grep -qs '^COMPOSE_FILE=docker-compose.prod.yml' "$LEGACY_HOME/.env"; then
+    PERIMETRIX_HOME="$LEGACY_HOME"
+  fi
 fi
-[ "$CHECKOUT" -eq 1 ] && [ "$RENGINE_HOME" = "$SCRIPT_DIR" ] && die "the install directory cannot be the checkout. Pass another --dir."
+[ "$CHECKOUT" -eq 1 ] && [ "$PERIMETRIX_HOME" = "$SCRIPT_DIR" ] && die "the install directory cannot be the checkout. Pass another --dir."
 
-CLI="rengine"
-[ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && CLI="sudo rengine"
+CLI="perimetrix"
+[ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && CLI="sudo perimetrix"
 
 ensure_docker() {
   if ! command -v docker >/dev/null 2>&1; then
@@ -331,7 +350,7 @@ check_resources() {
     die "$MEM_GB GB memory and $swap_gb GB swap found. --build needs 8 GB of the two together. Add swap, or --force overrides."
   fi
   local parent docker_root dir free_mb
-  parent="$(dirname "$RENGINE_HOME")"
+  parent="$(dirname "$PERIMETRIX_HOME")"
   [ -d "$parent" ] || parent="/"
   docker_root="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null || true)"
   for dir in "$parent" "$docker_root"; do
@@ -378,6 +397,7 @@ resolve_tag() {
     GIT_TAG="v$IMAGE_TAG"
     return 0
   fi
+  [ -n "$REPO" ] || die "no release repository is set. Run this script from a checkout with --build, or set PERIMETRIX_REPOSITORY."
   GIT_TAG="$(curl -fsSLm 15 "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null \
     | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')"
   [ -n "$GIT_TAG" ] || die "GitHub did not answer with the latest release. Pass --tag."
@@ -391,7 +411,8 @@ resolve_tag() {
 SRC_DIR=""
 fetch_source() {
   if [ "$CHECKOUT" -eq 1 ]; then SRC_DIR="$SCRIPT_DIR"; return 0; fi
-  step "Fetching reNgine $GIT_TAG"
+  [ -n "$REPO" ] || die "no release repository is set. Run this script from a checkout, or set PERIMETRIX_REPOSITORY."
+  step "Fetching PERIMETRIX $GIT_TAG"
   WORK="$(mktemp -d)"
   curl -fsSL "https://github.com/$REPO/archive/refs/tags/$GIT_TAG.tar.gz" | tar -xz -C "$WORK" \
     || die "could not download $GIT_TAG from GitHub"
@@ -415,7 +436,7 @@ taken_subnets() {
   if [ -n "$ids" ]; then
     # shellcheck disable=SC2086
     docker network inspect -f '{{.Name}} {{range .IPAM.Config}}{{.Subnet}} {{end}}' $ids 2>/dev/null \
-      | awk '$1 != "rengine3_default" {for (i = 2; i <= NF; i++) print "docker", $i}' || true
+      | awk -v ours="$(project_name)_default" '$1 != ours {for (i = 2; i <= NF; i++) print "docker", $i}' || true
   fi
   if command -v ip >/dev/null 2>&1; then
     ip -4 route show 2>/dev/null | awk '$1 != "default" {
@@ -485,8 +506,8 @@ check_rootless() {
   local start port low="" held=" " flag=--ui-port
   start="$(cat "$PORT_START_FILE" 2>/dev/null || true)"
   [[ "$start" =~ ^[0-9]+$ ]] || start=1024
-  if [ "$RECONFIGURE" -eq 1 ] && [ -f "$RENGINE_HOME/ports.yml" ]; then
-    held=" $(host_ports <"$RENGINE_HOME/ports.yml" | tr '\n' ' ')"
+  if [ "$RECONFIGURE" -eq 1 ] && [ -f "$PERIMETRIX_HOME/ports.yml" ]; then
+    held=" $(host_ports <"$PERIMETRIX_HOME/ports.yml" | tr '\n' ' ')"
   fi
   for port in $(ports_yml | host_ports); do
     [[ "$held" == *" $port "* ]] && continue
@@ -502,19 +523,41 @@ check_rootless() {
 
 # ---------- existing install ----------
 
+# the compose project of the install in PERIMETRIX_HOME, or of a new one
+project_name() {
+  local stored
+  stored="$(env_get COMPOSE_PROJECT_NAME "$PERIMETRIX_HOME/.env" 2>/dev/null || true)"
+  printf '%s' "${stored:-$PROJECT_NAME}"
+}
+
+# an install from before the rename stored RENGINE_* keys; each takes its new name once
+migrate_env_keys() {
+  local env_file="$1" key
+  [ -f "$env_file" ] || return 0
+  for key in IMAGE TAG SRC HOST; do
+    grep -q "^RENGINE_$key=" "$env_file" || continue
+    if grep -q "^PERIMETRIX_$key=" "$env_file"; then
+      sed -i "/^RENGINE_$key=/d" "$env_file"
+    else
+      sed -i "s|^RENGINE_$key=|PERIMETRIX_$key=|" "$env_file"
+    fi
+  done
+}
+
 RECONFIGURE=0
 KEEP_SETTINGS=0
 KEEP_MODE=0
 SECRET_KEY=""; JWT_SECRET_KEY=""; POSTGRES_PASSWORD=""; REDIS_PASSWORD=""; FLOWER_PASSWORD=""
 load_existing() {
-  local env_file="$RENGINE_HOME/.env"
+  local env_file="$PERIMETRIX_HOME/.env"
   [ -f "$env_file" ] || return 0
   grep -q '^COMPOSE_FILE=docker-compose.prod.yml' "$env_file" \
-    || die "$RENGINE_HOME holds a .env this installer did not write. Pass an empty directory with --dir."
+    || die "$PERIMETRIX_HOME holds a .env this installer did not write. Pass an empty directory with --dir."
+  migrate_env_keys "$env_file"
   [ -z "$ADMIN_USERNAME$ADMIN_EMAIL$ADMIN_PASSWORD" ] \
     || die "admin credentials of an existing install are changed on Profile"
   say ""
-  say "An install exists in $RENGINE_HOME."
+  say "An install exists in $PERIMETRIX_HOME."
   if [ -n "$TLS_CERT" ]; then
     # a certificate on an existing install is a reconfigure
     RECONFIGURE=1
@@ -545,33 +588,33 @@ load_existing() {
 update_env() {
   sed -i \
     -e "s|^PUBLIC_ORIGIN=.*|PUBLIC_ORIGIN=$PUBLIC_ORIGIN|" \
-    -e "s|^RENGINE_HOST=.*|RENGINE_HOST=$RENGINE_HOST|" \
+    -e "s|^PERIMETRIX_HOST=.*|PERIMETRIX_HOST=$PERIMETRIX_HOST|" \
     -e "s|^ACME_EMAIL=.*|ACME_EMAIL=$ACME_EMAIL|" \
     -e "s|^CORS_ORIGINS=.*|CORS_ORIGINS=[\"$PUBLIC_ORIGIN\"]|" \
-    "$RENGINE_HOME/.env"
+    "$PERIMETRIX_HOME/.env"
   env_set TLS_MODE "$MODE"
 }
 
 # a key an older .env lacks is appended
 env_set() {
-  if grep -q "^$1=" "$RENGINE_HOME/.env"; then
-    sed -i "s|^$1=.*|$1=$2|" "$RENGINE_HOME/.env"
+  if grep -q "^$1=" "$PERIMETRIX_HOME/.env"; then
+    sed -i "s|^$1=.*|$1=$2|" "$PERIMETRIX_HOME/.env"
   else
-    printf '%s=%s\n' "$1" "$2" >>"$RENGINE_HOME/.env"
+    printf '%s=%s\n' "$1" "$2" >>"$PERIMETRIX_HOME/.env"
   fi
 }
 
 # a stored TLS_MODE wins over the guess from the origin
 kept_reachability() {
-  local env_file="$RENGINE_HOME/.env"
+  local env_file="$PERIMETRIX_HOME/.env"
   PUBLIC_ORIGIN="$(env_get PUBLIC_ORIGIN "$env_file" || true)"
-  RENGINE_HOST="$(env_get RENGINE_HOST "$env_file" || true)"
+  PERIMETRIX_HOST="$(env_get PERIMETRIX_HOST "$env_file" || true)"
   API_PORT="$(published_port 8000)"
   UI_PORT="$(published_ui_port)"
   MODE="$(env_get TLS_MODE "$env_file" || true)"
   if [ -z "$MODE" ]; then
     MODE=local
-    [ -n "$RENGINE_HOST" ] && MODE=domain
+    [ -n "$PERIMETRIX_HOST" ] && MODE=domain
     case "$PUBLIC_ORIGIN" in https://*) [ "$MODE" = "domain" ] || MODE=ip ;; esac
     env_set TLS_MODE "$MODE"
   fi
@@ -596,9 +639,9 @@ kept_mode() {
 # a stored subnet moves only while its network does not exist
 choose_kept_subnet() {
   SUBNET_MOVED=0
-  docker network inspect rengine3_default >/dev/null 2>&1 && return 0
+  docker network inspect "$(project_name)_default" >/dev/null 2>&1 && return 0
   local stored
-  stored="$(env_get DOCKER_SUBNET "$RENGINE_HOME/.env" || true)"
+  stored="$(env_get DOCKER_SUBNET "$PERIMETRIX_HOME/.env" || true)"
   stored="${stored:-$DOCKER_SUBNET}"
   pick_subnet "$stored"
   [ "$DOCKER_SUBNET" = "$stored" ] || SUBNET_MOVED=1
@@ -620,14 +663,14 @@ kept_subnet() {
 
 # an install written before api.env kept the administrator in .env
 split_api_env() {
-  local env_file="$RENGINE_HOME/.env"
-  [ -f "$RENGINE_HOME/api.env" ] && return 0
+  local env_file="$PERIMETRIX_HOME/.env"
+  [ -f "$PERIMETRIX_HOME/api.env" ] && return 0
   {
     echo "# written by install.sh $(date -u +%Y-%m-%dT%H:%M:%SZ), read by the api service alone"
     echo ""
     echo "JWT_SECRET_KEY=$(rand_hex 32)"
     grep -E '^ADMIN_(EMAIL|USERNAME|PASSWORD)=' "$env_file" || true
-  } | write_private "$RENGINE_HOME/api.env"
+  } | write_private "$PERIMETRIX_HOME/api.env"
   sed -i -E '/^ADMIN_(EMAIL|USERNAME|PASSWORD)=/d; /^# -+ first administrator -+$/d' "$env_file"
 }
 
@@ -659,16 +702,16 @@ detect_ip() {
 ask_reachability() {
   case "$MODE" in
     domain)
-      RENGINE_HOST="$(printf '%s' "$RENGINE_HOST" | tr '[:upper:]' '[:lower:]')"
-      while ! valid_hostname "$RENGINE_HOST"; do
-        [ -n "$RENGINE_HOST" ] && say "Not a domain name: $RENGINE_HOST"
-        [ "$INTERACTIVE" -eq 1 ] || die "not a domain name: $RENGINE_HOST"
+      PERIMETRIX_HOST="$(printf '%s' "$PERIMETRIX_HOST" | tr '[:upper:]' '[:lower:]')"
+      while ! valid_hostname "$PERIMETRIX_HOST"; do
+        [ -n "$PERIMETRIX_HOST" ] && say "Not a domain name: $PERIMETRIX_HOST"
+        [ "$INTERACTIVE" -eq 1 ] || die "not a domain name: $PERIMETRIX_HOST"
         ask "Domain"
-        RENGINE_HOST="$(printf '%s' "$ANSWER" | tr '[:upper:]' '[:lower:]')"
+        PERIMETRIX_HOST="$(printf '%s' "$ANSWER" | tr '[:upper:]' '[:lower:]')"
       done
       UI_PORT=443
-      PUBLIC_ORIGIN="https://$RENGINE_HOST"
-      say "An A record for $RENGINE_HOST must point at this server. Ports 443 and 80 are published on IPv4."
+      PUBLIC_ORIGIN="https://$PERIMETRIX_HOST"
+      say "An A record for $PERIMETRIX_HOST must point at this server. Ports 443 and 80 are published on IPv4."
       ;;
     ip)
       if [ -z "$SERVER_IP" ]; then
@@ -739,10 +782,10 @@ ask_reachability() {
   fi
 }
 
-# the rengine CLI that carries the certificate check, from the release being installed
+# the perimetrix CLI that carries the certificate check, from the release being installed
 tls_cli() {
   local cli
-  for cli in "${SRC_DIR:+$SRC_DIR/deploy/rengine}" "$RENGINE_HOME/bin/rengine"; do
+  for cli in "${SRC_DIR:+$SRC_DIR/deploy/perimetrix}" "$PERIMETRIX_HOME/bin/perimetrix" "$PERIMETRIX_HOME/bin/rengine"; do
     [ -n "$cli" ] && grep -q '^tls_install()' "$cli" 2>/dev/null && { printf '%s' "$cli"; return 0; }
   done
   return 1
@@ -764,10 +807,10 @@ check_certificate() {
 
 install_certificate() {
   [ "$MODE" = "cert" ] && [ -n "$TLS_CERT" ] || return 0
-  bash "$TLS_CLI" tls install "$TLS_CERT" "$TLS_KEY" "$RENGINE_HOME"
+  bash "$TLS_CLI" tls install "$TLS_CERT" "$TLS_KEY" "$PERIMETRIX_HOME"
 }
 
-tls_dir() { [ -d "$RENGINE_HOME/tls" ] || install -d -m 700 "$RENGINE_HOME/tls"; }
+tls_dir() { [ -d "$PERIMETRIX_HOME/tls" ] || install -d -m 700 "$PERIMETRIX_HOME/tls"; }
 
 ask_api() {
   if [ "$NO_API" -eq 1 ]; then
@@ -796,12 +839,12 @@ ask_api() {
 
 ask_admin() {
   if [ -z "$ADMIN_USERNAME" ]; then
-    ask "Admin username" "rengine"
+    ask "Admin username" "perimetrix"
     ADMIN_USERNAME="$ANSWER"
   fi
   if [ -z "$ADMIN_EMAIL" ]; then
-    local def="admin@rengine.local"
-    [ "$MODE" = "domain" ] && def="admin@$RENGINE_HOST"
+    local def="admin@perimetrix.local"
+    [ "$MODE" = "domain" ] && def="admin@$PERIMETRIX_HOST"
     ask "Admin email" "$def"
     ADMIN_EMAIL="$ANSWER"
   fi
@@ -860,7 +903,7 @@ EOF
   )"
   case "$MODE" in
     domain)
-      cat >"$RENGINE_HOME/Caddyfile" <<EOF
+      cat >"$PERIMETRIX_HOME/Caddyfile" <<EOF
 {
 	admin off
 $email_line
@@ -868,7 +911,7 @@ $email_line
 
 $headers
 
-$RENGINE_HOST {
+$PERIMETRIX_HOST {
 	import headers
 	header Strict-Transport-Security "max-age=31536000"
 	encode zstd gzip
@@ -889,7 +932,7 @@ $RENGINE_HOST {
 EOF
       ;;
     ip)
-      cat >"$RENGINE_HOME/Caddyfile" <<EOF
+      cat >"$PERIMETRIX_HOME/Caddyfile" <<EOF
 {
 	admin off
 	default_sni $SERVER_IP
@@ -935,7 +978,7 @@ http://:80 {
 EOF
         )"
       fi
-      cat >"$RENGINE_HOME/Caddyfile" <<EOF
+      cat >"$PERIMETRIX_HOME/Caddyfile" <<EOF
 {
 	admin off
 	auto_https off
@@ -968,7 +1011,7 @@ $redirect
 EOF
       ;;
     local)
-      cat >"$RENGINE_HOME/Caddyfile" <<EOF
+      cat >"$PERIMETRIX_HOME/Caddyfile" <<EOF
 {
 	admin off
 	auto_https off
@@ -996,7 +1039,7 @@ http://:80 {
 EOF
       ;;
   esac
-  chmod 644 "$RENGINE_HOME/Caddyfile"
+  chmod 644 "$PERIMETRIX_HOME/Caddyfile"
 }
 
 ports_yml() {
@@ -1025,22 +1068,22 @@ ports_yml() {
   return 0
 }
 
-write_ports() { ports_yml >"$RENGINE_HOME/ports.yml"; }
+write_ports() { ports_yml >"$PERIMETRIX_HOME/ports.yml"; }
 
 write_env() {
   local cors="[\"$PUBLIC_ORIGIN\"]"
   local src=""
   [ "$BUILD" -eq 1 ] && src="$SCRIPT_DIR"
-  write_private "$RENGINE_HOME/.env.tmp" <<EOF
+  write_private "$PERIMETRIX_HOME/.env.tmp" <<EOF
 # written by install.sh $(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-COMPOSE_PROJECT_NAME=rengine3
+COMPOSE_PROJECT_NAME=$PROJECT_NAME
 COMPOSE_FILE=docker-compose.prod.yml:ports.yml
-RENGINE_IMAGE=$IMAGE_PREFIX
-RENGINE_TAG=$IMAGE_TAG
-RENGINE_SRC=$src
+PERIMETRIX_IMAGE=$IMAGE_PREFIX
+PERIMETRIX_TAG=$IMAGE_TAG
+PERIMETRIX_SRC=$src
 PUBLIC_ORIGIN=$PUBLIC_ORIGIN
-RENGINE_HOST=$RENGINE_HOST
+PERIMETRIX_HOST=$PERIMETRIX_HOST
 ACME_EMAIL=$ACME_EMAIL
 TLS_MODE=$MODE
 DOCKER_SUBNET=$DOCKER_SUBNET
@@ -1054,9 +1097,9 @@ SQL_ECHO=false
 # ---------- database ----------
 POSTGRES_HOST=db
 POSTGRES_PORT=5432
-POSTGRES_USER=rengine
+POSTGRES_USER=perimetrix
 POSTGRES_PASSWORD=$POSTGRES_PASSWORD
-POSTGRES_DB=rengine
+POSTGRES_DB=perimetrix
 
 POSTGRES_SHARED_BUFFERS=$PG_SHARED_BUFFERS
 POSTGRES_EFFECTIVE_CACHE_SIZE=$PG_EFFECTIVE_CACHE
@@ -1115,7 +1158,7 @@ FLOWER_PASSWORD=$FLOWER_PASSWORD
 EGRESS_PROXY_URL=
 EGRESS_TIMEOUT=30
 EOF
-  write_private "$RENGINE_HOME/api.env.tmp" <<EOF
+  write_private "$PERIMETRIX_HOME/api.env.tmp" <<EOF
 # written by install.sh $(date -u +%Y-%m-%dT%H:%M:%SZ), read by the api service alone
 
 # ---------- sessions ----------
@@ -1126,14 +1169,14 @@ ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_USERNAME=$ADMIN_USERNAME
 ADMIN_PASSWORD=$ADMIN_PASSWORD
 EOF
-  mv "$RENGINE_HOME/.env.tmp" "$RENGINE_HOME/.env"
-  mv "$RENGINE_HOME/api.env.tmp" "$RENGINE_HOME/api.env"
+  mv "$PERIMETRIX_HOME/.env.tmp" "$PERIMETRIX_HOME/.env"
+  mv "$PERIMETRIX_HOME/api.env.tmp" "$PERIMETRIX_HOME/api.env"
 }
 
 write_files() {
-  step "Writing $RENGINE_HOME"
-  mkdir -p "$RENGINE_HOME/scan_media" "$RENGINE_HOME/backups"
-  chmod 700 "$RENGINE_HOME/backups"
+  step "Writing $PERIMETRIX_HOME"
+  mkdir -p "$PERIMETRIX_HOME/scan_media" "$PERIMETRIX_HOME/backups"
+  chmod 700 "$PERIMETRIX_HOME/backups"
   copy_release
   [ -z "$SECRET_KEY" ] && SECRET_KEY="$(rand_hex 32)"
   [ -z "$JWT_SECRET_KEY" ] && JWT_SECRET_KEY="$(rand_hex 32)"
@@ -1148,21 +1191,23 @@ write_files() {
 }
 
 copy_release() {
-  mkdir -p "$RENGINE_HOME/scripts" "$RENGINE_HOME/bin" "$RENGINE_HOME/deploy"
-  cp "$SRC_DIR/docker-compose.prod.yml" "$RENGINE_HOME/"
-  install -m 644 "$SRC_DIR/deploy/seccomp-chromium.json" "$RENGINE_HOME/deploy/seccomp-chromium.json"
-  install -m 755 "$SRC_DIR/scripts/backup.sh" "$RENGINE_HOME/scripts/backup.sh"
-  install -m 755 "$SRC_DIR/deploy/rengine" "$RENGINE_HOME/bin/rengine"
+  mkdir -p "$PERIMETRIX_HOME/scripts" "$PERIMETRIX_HOME/bin" "$PERIMETRIX_HOME/deploy"
+  cp "$SRC_DIR/docker-compose.prod.yml" "$PERIMETRIX_HOME/"
+  install -m 644 "$SRC_DIR/deploy/seccomp-chromium.json" "$PERIMETRIX_HOME/deploy/seccomp-chromium.json"
+  install -m 755 "$SRC_DIR/scripts/backup.sh" "$PERIMETRIX_HOME/scripts/backup.sh"
+  install -m 755 "$SRC_DIR/deploy/perimetrix" "$PERIMETRIX_HOME/bin/perimetrix"
+  # the command name of releases before the rename keeps working
+  ln -sfn perimetrix "$PERIMETRIX_HOME/bin/rengine"
 }
 
 link_cli() {
-  local cli="$RENGINE_HOME/bin/rengine"
+  local cli="$PERIMETRIX_HOME/bin/perimetrix"
   if [ -w /usr/local/bin ] || [ "$(id -u)" -eq 0 ]; then
-    ln -sf "$cli" /usr/local/bin/rengine
+    ln -sf "$cli" /usr/local/bin/perimetrix
   elif [ -d "$HOME/.local/bin" ]; then
-    ln -sf "$cli" "$HOME/.local/bin/rengine"
+    ln -sf "$cli" "$HOME/.local/bin/perimetrix"
   else
-    say "Add to PATH for the rengine command: $cli"
+    say "Add to PATH for the perimetrix command: $cli"
   fi
 }
 
@@ -1173,12 +1218,14 @@ NEXT_COMPOSE=docker-compose.prod.yml
 NEXT_SRC=""
 refresh_keep() {
   local before stored
-  before="$(env_get RENGINE_TAG "$RENGINE_HOME/.env")"
+  before="$(env_get PERIMETRIX_TAG "$PERIMETRIX_HOME/.env")"
   KEPT_TAG="$before"
   IMAGE_TAG="$before"
-  stored="$(env_get RENGINE_IMAGE "$RENGINE_HOME/.env" || true)"
+  stored="$(env_get PERIMETRIX_IMAGE "$PERIMETRIX_HOME/.env" || true)"
+  # a build from this checkout replaces the upstream images an older install pulled
+  [ "$BUILD" -eq 1 ] && [ "$stored" = "$LEGACY_IMAGE_PREFIX" ] && stored=""
   [ "$IMAGE_FLAGGED" -eq 1 ] || [ -z "$stored" ] || IMAGE_PREFIX="$stored"
-  NEXT_SRC="$(env_get RENGINE_SRC "$RENGINE_HOME/.env" || true)"
+  NEXT_SRC="$(env_get PERIMETRIX_SRC "$PERIMETRIX_HOME/.env" || true)"
   if [ "$CHECKOUT" -eq 1 ]; then
     resolve_tag
     SRC_DIR="$SCRIPT_DIR"
@@ -1190,7 +1237,7 @@ refresh_keep() {
     return 0
   fi
   NEXT_COMPOSE=docker-compose.prod.yml.new
-  cp "$SRC_DIR/docker-compose.prod.yml" "$RENGINE_HOME/$NEXT_COMPOSE"
+  cp "$SRC_DIR/docker-compose.prod.yml" "$PERIMETRIX_HOME/$NEXT_COMPOSE"
   if [ "$BUILD" -eq 1 ]; then NEXT_SRC="$SCRIPT_DIR"; else NEXT_SRC=""; fi
   STAGED=1
   if [ "$BUILD" -eq 1 ] || [ "$IMAGE_TAG" != "$before" ]; then UPGRADE=1; fi
@@ -1203,7 +1250,7 @@ next_compose() {
     docker compose "$@"
     return
   fi
-  RENGINE_IMAGE="$IMAGE_PREFIX" RENGINE_TAG="$IMAGE_TAG" RENGINE_SRC="$NEXT_SRC" \
+  PERIMETRIX_IMAGE="$IMAGE_PREFIX" PERIMETRIX_TAG="$IMAGE_TAG" PERIMETRIX_SRC="$NEXT_SRC" \
     docker compose -f "$NEXT_COMPOSE" -f ports.yml "$@"
 }
 
@@ -1211,27 +1258,30 @@ apply_release() {
   [ "$STAGED" -eq 1 ] || return 0
   if [ "$NEXT_COMPOSE" != "docker-compose.prod.yml" ]; then
     copy_release
-    rm -f "$RENGINE_HOME/$NEXT_COMPOSE"
+    rm -f "$PERIMETRIX_HOME/$NEXT_COMPOSE"
   fi
-  env_set RENGINE_IMAGE "$IMAGE_PREFIX"
-  env_set RENGINE_TAG "$IMAGE_TAG"
-  env_set RENGINE_SRC "$NEXT_SRC"
+  env_set PERIMETRIX_IMAGE "$IMAGE_PREFIX"
+  env_set PERIMETRIX_TAG "$IMAGE_TAG"
+  env_set PERIMETRIX_SRC "$NEXT_SRC"
   STAGED=0
 }
 
 discard_release() {
   [ "$STAGED" -eq 1 ] || return 0
-  [ "$NEXT_COMPOSE" = "docker-compose.prod.yml" ] || rm -f "$RENGINE_HOME/$NEXT_COMPOSE"
+  [ "$NEXT_COMPOSE" = "docker-compose.prod.yml" ] || rm -f "$PERIMETRIX_HOME/$NEXT_COMPOSE"
   STAGED=0
 }
 
 # ---------- deploy ----------
 
 check_collisions() {
-  docker compose ls -q 2>/dev/null | grep -qx rengine3 \
-    && die "a docker compose project named rengine3 is already running. Stop it, then run this script again."
-  docker volume inspect rengine3_postgres_data >/dev/null 2>&1 \
-    && die "a rengine3_postgres_data volume exists from an earlier install. Restore it with rengine restore, or remove it: docker volume rm rengine3_postgres_data"
+  local name
+  for name in "$PROJECT_NAME" "$LEGACY_PROJECT_NAME"; do
+    docker compose ls -q 2>/dev/null | grep -qx "$name" \
+      && die "a docker compose project named $name is already running. Stop it, then run this script again."
+    docker volume inspect "${name}_postgres_data" >/dev/null 2>&1 \
+      && die "a ${name}_postgres_data volume exists from an earlier install. Restore it with perimetrix restore, or remove it: docker volume rm ${name}_postgres_data"
+  done
   return 0
 }
 
@@ -1248,13 +1298,13 @@ pull_failed() {
 SNAPSHOT=""
 # database snapshot, then every service that holds a database connection stopped
 quiesce() {
-  if [ "$NO_BACKUP" -eq 0 ] && docker volume inspect rengine3_postgres_data >/dev/null 2>&1; then
+  if [ "$NO_BACKUP" -eq 0 ] && docker volume inspect "$(project_name)_postgres_data" >/dev/null 2>&1; then
     docker compose up -d --wait db >/dev/null 2>&1 \
       || { discard_release; die "the database did not start for the snapshot. Check: $CLI logs db, or pass --no-backup."; }
     step "Saving a database snapshot"
-    scripts/backup.sh snapshot "$RENGINE_HOME/backups" \
+    scripts/backup.sh snapshot "$PERIMETRIX_HOME/backups" \
       || { discard_release; die "the database snapshot was not written. Free disk space, or pass --no-backup."; }
-    SNAPSHOT="$(find "$RENGINE_HOME/backups" -maxdepth 1 -name 'rengine-*-db.tar*' -printf '%T@ %p\n' \
+    SNAPSHOT="$(find "$PERIMETRIX_HOME/backups" -maxdepth 1 \( -name 'perimetrix-*-db.tar*' -o -name 'rengine-*-db.tar*' \) -printf '%T@ %p\n' \
       | sort -rn | head -1 | cut -d' ' -f2-)"
   fi
   docker compose stop api worker-default worker-scans worker-control worker-beat channels ct-stream \
@@ -1288,7 +1338,7 @@ clear_build_cache() {
 }
 
 deploy() {
-  cd "$RENGINE_HOME"
+  cd "$PERIMETRIX_HOME"
   if [ "$BUILD" -eq 1 ]; then
     local svc
     if [ "$UPGRADE" -eq 1 ] && [ "$MEM_GB" -lt "$BUILD_ALONE_BELOW_GB" ]; then
@@ -1313,13 +1363,13 @@ deploy() {
 }
 
 initial_password() {
-  [ -n "$(env_get ADMIN_PASSWORD "$RENGINE_HOME/api.env")" ] || return 0
-  say "$1The initial password for $(env_get ADMIN_USERNAME "$RENGINE_HOME/api.env") is stored in $RENGINE_HOME/api.env."
+  [ -n "$(env_get ADMIN_PASSWORD "$PERIMETRIX_HOME/api.env")" ] || return 0
+  say "$1The initial password for $(env_get ADMIN_USERNAME "$PERIMETRIX_HOME/api.env") is stored in $PERIMETRIX_HOME/api.env."
   say "$1It is not updated when the password changes."
 }
 
 recreate_caddy() {
-  cd "$RENGINE_HOME"
+  cd "$PERIMETRIX_HOME"
   [ -n "$(docker compose ps --status running -q caddy 2>/dev/null)" ] || return 0
   docker compose up -d --force-recreate --no-deps caddy || die "caddy did not start. Check the logs: $CLI logs caddy"
 }
@@ -1343,7 +1393,7 @@ wait_healthy() {
   say "The API did not respond within three minutes. Check the logs: $CLI logs api"
   [ "$MODE" = "domain" ] && say "For a domain, DNS must point here and port 80 must be reachable from the internet."
   if [ "$GENERATED_PASSWORD" -eq 1 ]; then
-    say "Sign in at $PUBLIC_ORIGIN once the API answers. Username $ADMIN_USERNAME, password $ADMIN_PASSWORD. Stored in $RENGINE_HOME/api.env."
+    say "Sign in at $PUBLIC_ORIGIN once the API answers. Username $ADMIN_USERNAME, password $ADMIN_PASSWORD. Stored in $PERIMETRIX_HOME/api.env."
   elif [ "$KEEP_SETTINGS" -eq 1 ] || [ "$RECONFIGURE" -eq 1 ]; then
     initial_password ""
   fi
@@ -1352,7 +1402,7 @@ wait_healthy() {
 
 summary() {
   say ""
-  say "${BOLD}reNgine is running.${RESET}"
+  say "${BOLD}PERIMETRIX is running.${RESET}"
   say ""
   say "  URL       $PUBLIC_ORIGIN"
   if [ "$KEEP_SETTINGS" -eq 1 ] || [ "$RECONFIGURE" -eq 1 ]; then
@@ -1362,26 +1412,26 @@ summary() {
     say "  Username  $ADMIN_USERNAME"
     if [ "$GENERATED_PASSWORD" -eq 1 ]; then
       say "  Password  $ADMIN_PASSWORD"
-      say "            Stored in $RENGINE_HOME/api.env. Change it on Profile."
+      say "            Stored in $PERIMETRIX_HOME/api.env. Change it on Profile."
     fi
   fi
   [ "$MODE" = "ip" ] && say "  The certificate is self-signed. The browser shows a warning for it."
   if [ "$MODE" = "cert" ]; then
     local expiry
-    expiry="$("$RENGINE_HOME/bin/rengine" tls expiry 2>/dev/null)" || true
+    expiry="$("$PERIMETRIX_HOME/bin/perimetrix" tls expiry 2>/dev/null)" || true
     [ -n "$expiry" ] && say "  TLS       $expiry Replace it with $CLI tls set <cert> <key>"
   fi
   [ -n "$API_PORT" ] && say "  API       http://127.0.0.1:$API_PORT"
   say ""
   local src
-  src="$(env_get RENGINE_SRC "$RENGINE_HOME/.env" || true)"
+  src="$(env_get PERIMETRIX_SRC "$PERIMETRIX_HOME/.env" || true)"
   if [ -n "$src" ]; then
     say "  Manage    $CLI status, $CLI logs, $CLI backup"
-    say "  Update    cd $src && git pull && ${CLI%rengine}bash install.sh --build"
+    say "  Update    cd $src && git pull && ${CLI%perimetrix}bash install.sh --build"
   else
     say "  Manage    $CLI status, $CLI logs, $CLI update, $CLI backup"
   fi
-  say "  Files     $RENGINE_HOME"
+  say "  Files     $PERIMETRIX_HOME"
   if [ "$KEEP_SETTINGS" -eq 0 ] && [ "$RECONFIGURE" -eq 0 ]; then
     say ""
     say "Setup continues in the browser after the first sign-in."
@@ -1392,13 +1442,15 @@ summary() {
 
 main() {
   say ""
-  say "${BOLD}reNgine installer${RESET}"
+  say "${BOLD}PERIMETRIX installer${RESET}"
 
   ensure_docker
   check_resources
   apply_tier
   load_existing
   if [ "$KEEP_SETTINGS" -eq 0 ] && [ "$RECONFIGURE" -eq 0 ]; then
+    [ "$BUILD" -eq 1 ] || [ "$IMAGE_FLAGGED" -eq 1 ] \
+      || die "PERIMETRIX images are built from a checkout. Pass --build, or --image with a registry that holds them."
     check_collisions
   fi
 

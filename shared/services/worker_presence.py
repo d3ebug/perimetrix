@@ -11,7 +11,7 @@ ANNOUNCE_SECONDS = 30.0
 BROKER_TIMEOUT_SECONDS = 5.0
 PRESENCE_TTL = int(ANNOUNCE_SECONDS * 3)
 STAGE_WORKER = "worker-scans@"
-_PREFIX = "rengine:scan-worker:"
+_PREFIX = "perimetrix:scan-worker:"
 
 _client: redis.Redis | None = None
 

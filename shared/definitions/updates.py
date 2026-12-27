@@ -24,7 +24,7 @@ MAX_ERROR_LENGTH = 300
 
 SECURITY_HEADING = re.compile(r"^#{1,6}\s*security\b", re.IGNORECASE | re.MULTILINE)
 
-RELEASE_COMMAND = "sudo rengine update {tag}"
+RELEASE_COMMAND = "sudo perimetrix update {tag}"
 RELEASE_NOTE = (
     "Run on the host. The command saves a database snapshot, stops the services "
     "and starts {version}. Stages in flight run again after the update."

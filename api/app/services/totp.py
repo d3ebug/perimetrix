@@ -18,7 +18,7 @@ from shared.utils.datetime import utc_now
 
 logger = get_logger(__name__)
 
-_ISSUER = "reNgine"
+_ISSUER = "PERIMETRIX"
 _BACKUP_CODE_COUNT = 10
 _STEP_OFFSETS = (-1, 0, 1)
 _USED_STEP_TTL = 120

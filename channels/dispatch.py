@@ -555,7 +555,7 @@ class Dispatcher:
                 return [line(refused)]
             return self._usage(spec)
 
-        out: list[Line] = [line(bold("reNgine commands"))]
+        out: list[Line] = [line(bold("PERIMETRIX commands"))]
         for group, specs in commands.by_group(held):
             out.append(line(""))
             out.append(line(bold(CHAT_GROUP_LABELS[group])))

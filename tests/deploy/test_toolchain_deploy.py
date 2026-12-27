@@ -15,7 +15,7 @@ pytestmark = pytest.mark.skipif(
 GO_PIN = re.compile(r"go install -v (\S+)@(\S+)")
 ARG_PIN = re.compile(r"^ARG (\w+_VERSION)=(\S+)$", re.MULTILINE)
 PIP_PIN = re.compile(r"pip install [^\n]*?(\S+)==(\S+)")
-NOT_TOOLS = {"RENGINE_VERSION"}
+NOT_TOOLS = {"PERIMETRIX_VERSION"}
 
 
 def _dockerfile_pins() -> dict[tuple[PinKind, str], str]:

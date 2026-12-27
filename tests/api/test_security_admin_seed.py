@@ -6,14 +6,16 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.config import DEFAULT_ADMIN_PASSWORD, settings
+from app.config import DEFAULT_ADMIN_PASSWORD, LEGACY_DEFAULT_ADMIN_PASSWORD, settings
 from app.utils import helpers
 from shared.models.user import User
 
 pytestmark = pytest.mark.api
 
 
-@pytest.mark.parametrize("password", [DEFAULT_ADMIN_PASSWORD, "short", ""])
+@pytest.mark.parametrize(
+    "password", [DEFAULT_ADMIN_PASSWORD, LEGACY_DEFAULT_ADMIN_PASSWORD, "short", ""]
+)
 def test_the_first_admin_needs_a_real_password(monkeypatch, password):
     monkeypatch.setattr(settings, "DEBUG", False)
     monkeypatch.setattr(settings, "ADMIN_PASSWORD", password)

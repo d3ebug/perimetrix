@@ -60,7 +60,7 @@ tools share, and a `value_field` that names no `Input` field.
 
 ```python
 class Input(ToolInput):
-    target: str = Field(description="A domain, address or ASN already in reNgine.")
+    target: str = Field(description="A domain, address or ASN already in PERIMETRIX.")
     limit: int = Field(default=20, ge=1, le=100, description="Rows to return.")
 ```
 
@@ -98,7 +98,7 @@ a target inside the token's scope, `scan_by_id` reads a run named by id inside t
 UUID argument and `operator` returns the user a change is attributed to. A
 project-wide read passes `ctx.scoped_targets()` to the service it calls.
 
-Import reNgine services inside `run`, not at module scope. A tool module that
+Import PERIMETRIX services inside `run`, not at module scope. A tool module that
 fails to import is skipped with a warning and discovery continues:
 
 ```python
@@ -118,7 +118,7 @@ ToolResult(
 )
 ```
 
-Three fields carry reNgine's contract:
+Three fields carry PERIMETRIX's contract:
 
 - **`pivot`**: the count is a promise. The link opens exactly the rows the
   number in `summary` counts. A tool with no such link reports no count.

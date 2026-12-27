@@ -1,5 +1,6 @@
 {
-  "name": "frontend",
+  "name": "perimetrix-frontend",
+  "description": "PERIMETRIX web interface",
   "private": true,
   "version": "3.0.0",
   "type": "module",
