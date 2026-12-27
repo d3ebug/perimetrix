@@ -21,12 +21,14 @@ from shared.models.domain_posture import (
 )
 from shared.models.scan import Scan
 from shared.services.asset_query import QueryScope, ScopeLike
+from shared.services.domain_posture.grade import mail_score
 from shared.services.scan_scope import census_only
 
 MAX_ZONES = 500
 
 
 def _read(row: DomainPosture) -> DomainPostureRead:
+    score, grade = mail_score(row.posture_issues or [])
     return DomainPostureRead(
         id=row.id,
         scan_id=row.scan_id,
@@ -50,6 +52,12 @@ def _read(row: DomainPosture) -> DomainPostureRead:
         tls_rpt=row.tls_rpt,
         dnssec=row.dnssec,
         caa=list(row.caa or []),
+        bimi=row.bimi,
+        bimi_logo=row.bimi_logo,
+        bimi_authority=row.bimi_authority,
+        dane_exchanges=list(row.dane_exchanges or []),
+        mail_grade=grade if row.posture_checked else None,
+        mail_score=score if row.posture_checked else None,
         posture_issues=list(row.posture_issues or []),
         posture_checked=list(row.posture_checked or []),
         evidence=dict(row.evidence or {}),
@@ -89,8 +97,14 @@ def _summarise(rows: list[DomainPosture]) -> DomainPostureSummary:
             r.zone,
         ),
     )
+    grades: dict[str, int] = {}
+    for row in rows:
+        if row.posture_checked:
+            letter = mail_score(row.posture_issues or [])[1]
+            grades[letter] = grades.get(letter, 0) + 1
     return DomainPostureSummary(
         covered=bool(rows),
+        mail_grades=grades,
         zones=[_read(r) for r in ordered[:MAX_ZONES]],
         evaluated=len(rows),
         zone_count=sum(1 for r in rows if r.parent is None),

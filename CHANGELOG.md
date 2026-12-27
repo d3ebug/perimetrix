@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased: Intelligence
+
+Five areas that frogy2.0 reports, rebuilt as reNgine stages with their own tables, API and pages. Every catalog is written for reNgine; no frogy2.0 code or data list is copied.
+
+### DNS intelligence
+- New stage `dns_intelligence`. Resolves every name in full: A, AAAA and the whole CNAME chain, then reverse names for addresses that have none.
+- Each name lands on a tier: behind a CDN or WAF, cloud compute, own or hosting network, or unresolved. An edge named by the CNAME chain or by cdncheck wins over the ASN, so CloudFront in AS16509 reads as CDN, not as cloud.
+- A CNAME whose target does not resolve is marked dangling, the first sign of a takeover.
+
+### TLS analysis
+- New stage `tls_analysis`. tlsx enumerates the protocol versions and the weak and insecure suites each HTTPS endpoint accepts.
+- Each endpoint is graded A+ to F. F for a failed handshake, an expired or revoked certificate, SSL 3.0 or an insecure suite. C for a self-signed or untrusted chain, a name not on the certificate or TLS 1.0. B for TLS 1.1, weak suites, a SHA-1 signature or expiry within 30 days. A+ for TLS 1.3 with nothing found.
+- Passive runs, or runs with enumeration off, grade from the handshake the web probe already made.
+
+### Email security posture
+- Domain posture reads BIMI at `default._bimi` and DANE TLSA at `_25._tcp` of each mail exchange, with the AD bit from a validating resolver.
+- Four checks: no BIMI record, BIMI without a mark certificate, no DANE on mail exchanges, DANE records that do not validate. BIMI is judged only behind an enforcing DMARC policy.
+- Each zone gets a mail grade from A to F. A zone anyone can send mail as is capped at D, and one with neither SPF nor DMARC at F.
+
+### Cloud asset discovery
+- New stage `cloud_assets`, run on what the scan already holds. Names the provider, service and resource type behind each host from its name, CNAME chain, certificate names and ASN.
+- Shows which hosts sit behind an edge or WAF and flags cloud origins reachable with none in front.
+
+### Third-party intelligence
+- New stage `third_party_intel`. Matches the domains a target depends on against about 230 vendors in 19 categories, each with a risk level.
+- Evidence comes from Content-Security-Policy and other response headers, script, link and iframe sources on stored pages, crawled endpoints, MX records, SPF includes, CNAME chains and domain-verification TXT records.
+- Optional SaaS tenant probes ask 20 products whether a tenant named after the target exists. Off in passive runs.
+
+### Interface
+- New Intelligence section with Overview, DNS, TLS, Email, Cloud and Third parties views, each scoped by target, organisation or tag.
+- A strip on the dashboard links to each view with its headline count and alert.
+- New theme: cyan-teal on deep navy in dark mode, cool paper in light mode, a frosted top bar, an accent bar on the active sidebar item, a gradient project mark and translucent cards over a soft light.
+
+### API
+- `GET /intel/overview`, `/intel/dns`, `/intel/tls`, `/intel/cloud`, `/intel/third-party`, each taking `project_id` or `scan_id` and the usual target filters.
+- `GET /domain-posture` returns `bimi`, `bimi_logo`, `bimi_authority`, `dane_exchanges`, `mail_grade` and `mail_score` per zone and `mail_grades` per summary.
+
 ## v3.0.2
 
 

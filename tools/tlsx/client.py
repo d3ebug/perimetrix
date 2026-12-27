@@ -64,3 +64,38 @@ class TlsxClient:
             tool=TLSX_BINARY,
             extra_args=self.extra_args,
         )
+
+    def analyse(self, targets: list[str], *, timeout: int) -> ToolResult:
+        """Every protocol version and weak suite each endpoint accepts."""
+        args = [
+            "-timeout",
+            str(self.timeout),
+            "-c",
+            str(self.concurrency),
+            "-tls-version",
+            "-cipher",
+            "-version-enum",
+            "-cipher-enum",
+            "-cipher-type",
+            "weak,insecure",
+            "-expired",
+            "-self-signed",
+            "-mismatched",
+            "-untrusted",
+            "-wildcard-cert",
+            "-hash",
+            "sha256",
+        ]
+        return self._runner.run(
+            args=args,
+            input_data=targets,
+            input_flag="-l",
+            output_format=OutputFormat.JSONL,
+            json_flag="-json",
+            timeout=timeout,
+            silent=True,
+            silent_flag="-silent",
+            recorder=self.recorder,
+            tool=TLSX_BINARY,
+            extra_args=self.extra_args,
+        )

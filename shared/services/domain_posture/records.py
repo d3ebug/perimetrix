@@ -8,12 +8,15 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from shared.definitions.domain_posture import (
+    BIMI_SELECTOR,
+    MAX_TLSA_EXCHANGES,
     SPF_INCLUDE_CAP,
     SPF_INCLUDE_DEPTH,
     DnssecState,
     SpfAll,
 )
 from shared.services.domain_posture import spf as spf_rules
+from shared.services.domain_posture.tlsa import TlsaAnswer
 
 NULL_MX = "."
 APEX_TYPES: tuple[str, ...] = ("txt", "mx", "caa", "soa", "ns")
@@ -22,6 +25,7 @@ _DMARC = "_dmarc"
 _MTA_STS = "_mta-sts"
 _TLS_RPT = "_smtp._tls"
 _DOMAINKEY = "_domainkey"
+_BIMI = "_bimi"
 
 
 @dataclass(frozen=True)
@@ -40,6 +44,7 @@ class Lookup(Protocol):
     ) -> dict[str, dict[str, list[str]]]: ...
     def dnssec(self, zone: str) -> str: ...
     def policy(self, zone: str) -> PolicyFetch: ...
+    def tlsa(self, exchange: str) -> TlsaAnswer: ...
 
 
 def dmarc_records(txt: Iterable[str]) -> list[str]:
@@ -75,6 +80,8 @@ class ZoneRecords:
     dnssec: str = DnssecState.UNKNOWN.value
     policy: str | None = None
     policy_fetched: bool = False
+    bimi: list[str] = field(default_factory=list)
+    tlsa: dict[str, TlsaAnswer] = field(default_factory=dict)
 
     @property
     def null_mx(self) -> bool:
@@ -129,9 +136,38 @@ def gather(
         labels[f"{_DMARC}.{zone}"] = (zone, "dmarc")
         labels[f"{_MTA_STS}.{zone}"] = (zone, "mta_sts")
         labels[f"{_TLS_RPT}.{zone}"] = (zone, "tls_rpt")
+        labels[f"{BIMI_SELECTOR}.{_BIMI}.{zone}"] = (zone, "bimi")
     found = lookup.records(list(labels), TXT)
     for name, (zone, attr) in labels.items():
         setattr(out[zone], attr, list(found.get(name, {}).get("txt", [])))
+    _inherit_dmarc(out, live)
+
+    _dkim(out, live, lookup, selectors)
+    _spf_lookups(out, live, lookup)
+
+    def _probe(
+        zone: str,
+    ) -> tuple[str, str, PolicyFetch | None, dict[str, TlsaAnswer]]:
+        if should_stop and should_stop():
+            return zone, DnssecState.UNKNOWN.value, None, {}
+        rec = out[zone]
+        state = lookup.dnssec(zone)
+        fetched = lookup.policy(zone) if fetch_policy and rec.mta_sts else None
+        return zone, state, fetched, _tlsa(rec, lookup)
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for zone, state, fetched, tlsa in pool.map(_probe, live):
+            rec = out[zone]
+            rec.dnssec = state
+            rec.tlsa = tlsa
+            if fetched is not None:
+                rec.policy_fetched = fetched.reached
+                rec.policy = fetched.body
+    return out
+
+
+def _inherit_dmarc(out: dict[str, ZoneRecords], live: list[str]) -> None:
+    """A mail host without DMARC of its own falls under its zone's sp= policy."""
     for zone in live:
         rec = out[zone]
         if rec.parent is None or dmarc_records(rec.dmarc):
@@ -143,25 +179,17 @@ def gather(
             rec.dmarc = list(parent.dmarc)
             rec.dmarc_inherited = True
 
-    _dkim(out, live, lookup, selectors)
-    _spf_lookups(out, live, lookup)
 
-    def _probe(zone: str) -> tuple[str, str, PolicyFetch | None]:
-        if should_stop and should_stop():
-            return zone, DnssecState.UNKNOWN.value, None
-        rec = out[zone]
-        state = lookup.dnssec(zone)
-        fetched = lookup.policy(zone) if fetch_policy and rec.mta_sts else None
-        return zone, state, fetched
+def _tlsa(rec: ZoneRecords, lookup: Lookup) -> dict[str, TlsaAnswer]:
+    """TLSA at port 25 of each exchange; lookups that predate DANE are skipped."""
+    ask = getattr(lookup, "tlsa", None)
+    if not rec.receives_mail or ask is None:
+        return {}
+    return {mx: ask(mx) for mx in sorted(set(rec.mx))[:MAX_TLSA_EXCHANGES]}
 
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        for zone, state, fetched in pool.map(_probe, live):
-            rec = out[zone]
-            rec.dnssec = state
-            if fetched is not None:
-                rec.policy_fetched = fetched.reached
-                rec.policy = fetched.body
-    return out
+
+def bimi_records(txt: Iterable[str]) -> list[str]:
+    return [v for v in txt if v.strip().strip('"').lower().startswith("v=bimi1")]
 
 
 def _dkim(

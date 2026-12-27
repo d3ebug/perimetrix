@@ -21,6 +21,12 @@ export interface DomainPostureRead {
 	tls_rpt: string | null;
 	dnssec: string;
 	caa: string[];
+	bimi: string | null;
+	bimi_logo: string | null;
+	bimi_authority: string | null;
+	dane_exchanges: string[];
+	mail_grade: string | null;
+	mail_score: number | null;
 	posture_issues: string[];
 	posture_checked: string[];
 	evidence: Record<string, string>;
@@ -48,5 +54,6 @@ export interface DomainPostureSummary {
 	info: number;
 	spoofable: number;
 	hosts: number;
+	mail_grades: Record<string, number>;
 	checks: PostureCheckCount[];
 }

@@ -35,6 +35,8 @@ MAX_ZONE_LENGTH = 253
 MAX_POLICY_LENGTH = 16
 MAX_RECORD_LENGTH = 500
 MAX_TXT_LENGTH = 4000
+MAX_TLSA_EXCHANGES = 5
+BIMI_SELECTOR = "default"
 POLICY_FETCH_TIMEOUT = 8
 POLICY_MAX_BYTES = 64 * 1024
 VALIDATING_RESOLVERS: tuple[str, ...] = ("1.1.1.1", "8.8.8.8", "9.9.9.9")
@@ -81,6 +83,10 @@ class PostureCheck(StrEnum):
     DNSSEC_MISSING = "dnssec_missing"
     DNSSEC_BROKEN = "dnssec_broken"
     CAA_MISSING = "caa_missing"
+    BIMI_MISSING = "bimi_missing"
+    BIMI_NO_CERTIFICATE = "bimi_no_certificate"
+    DANE_MISSING = "dane_missing"
+    DANE_UNVALIDATED = "dane_unvalidated"
 
 
 class PostureGroup(StrEnum):
@@ -348,6 +354,50 @@ CHECKS: tuple[CheckSpec, ...] = (
         "Publish CAA records naming the authorities in use.",
         "CAA",
         PostureGroup.ZONE.value,
+        TONE_INFO,
+    ),
+    CheckSpec(
+        PostureCheck.DANE_UNVALIDATED.value,
+        "DANE records do not validate",
+        "DANE for SMTP",
+        "A mail exchange publishes TLSA records that a validating resolver does not sign off. Sending servers ignore or reject them.",
+        "Every zone whose exchanges publish TLSA.",
+        "Sign the exchange's zone with DNSSEC, or remove the TLSA records.",
+        "_25._tcp TLSA",
+        PostureGroup.MAIL.value,
+        TONE_WARNING,
+    ),
+    CheckSpec(
+        PostureCheck.DANE_MISSING.value,
+        "No DANE on mail exchanges",
+        "DANE for SMTP",
+        "No mail exchange publishes TLSA at _25._tcp. Sending servers cannot pin the exchange's certificate.",
+        "Every zone that receives mail.",
+        "Publish TLSA 3 1 1 records for each exchange in a signed zone.",
+        "_25._tcp TLSA",
+        PostureGroup.MAIL.value,
+        TONE_INFO,
+    ),
+    CheckSpec(
+        PostureCheck.BIMI_MISSING.value,
+        "No BIMI record",
+        "BIMI",
+        "No TXT record beginning v=BIMI1 at default._bimi. Mail clients show no verified logo.",
+        "Every zone with an enforcing DMARC policy.",
+        "Publish v=BIMI1; l=<logo SVG URL>; a=<VMC URL> at default._bimi.",
+        "_bimi TXT",
+        PostureGroup.SENDER.value,
+        TONE_INFO,
+    ),
+    CheckSpec(
+        PostureCheck.BIMI_NO_CERTIFICATE.value,
+        "BIMI without a mark certificate",
+        "BIMI evidence",
+        "The BIMI record names no a= certificate. Most mail clients only show logos backed by a VMC or CMC.",
+        "Every zone with a BIMI record.",
+        "Obtain a Verified Mark Certificate and add a=<URL> to the record.",
+        "_bimi TXT",
+        PostureGroup.SENDER.value,
         TONE_INFO,
     ),
 )

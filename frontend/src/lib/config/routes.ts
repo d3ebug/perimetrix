@@ -20,6 +20,7 @@ export const routeLabels: Record<string, string> = {
 	integrations: 'Integrations',
 	...Object.fromEntries(SURFACE_ORDER.map((spec) => [spec.tab, spec.label])),
 	exposures: 'Exposures',
+	intelligence: 'Intelligence',
 	cves: 'CVEs',
 	cve: 'CVEs',
 
@@ -182,6 +183,11 @@ export const ROUTES = {
 			? `/bounty-hub/${platform}?program=${encodeURIComponent(program)}`
 			: `/bounty-hub/${platform}`,
 	bountyWatch: (id: string) => `/bounty-hub?tab=watching&watch=${id}`,
+	intelligence: (tab?: string, query?: Record<string, string> | URLSearchParams) => {
+		const suffix = new URLSearchParams(query ?? {}).toString();
+		const path = tab && tab !== 'overview' ? `/intelligence/${tab}` : '/intelligence';
+		return `${path}${suffix ? `?${suffix}` : ''}`;
+	},
 	exposures: (tab?: ExposureTab, query?: Record<string, string> | URLSearchParams) => {
 		const params = new URLSearchParams(query ?? {});
 		if (tab) params.set('tab', tab);

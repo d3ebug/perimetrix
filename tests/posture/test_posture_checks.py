@@ -255,7 +255,11 @@ def test_gather_reads_each_label_and_skips_dead_zones():
     assert "_dmarc.dead.example" not in lookup.asked
 
     posture = evaluate(live)
-    assert set(posture.issues) == {C.DMARC_NO_REPORTING, C.TLS_RPT_MISSING}
+    assert set(posture.issues) == {
+        C.DMARC_NO_REPORTING,
+        C.TLS_RPT_MISSING,
+        C.BIMI_MISSING,
+    }
     assert posture.dkim_key_bits == 2048
 
 

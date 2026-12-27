@@ -24,6 +24,19 @@ _SERVICES = SurfaceDimension.SERVICES
 _ENDPOINTS = SurfaceDimension.ENDPOINTS
 
 STAGE_COUNT_LABELS: dict[str, Label] = {
+    "dns_hosts": ("name mapped", "names mapped"),
+    "dns_cdn": ("name behind a CDN", "names behind a CDN"),
+    "dns_cloud": ("name on cloud compute", "names on cloud compute"),
+    "dns_direct": ("name on its own network", "names on their own network"),
+    "dns_dangling": ("dangling CNAME", "dangling CNAMEs"),
+    "tls_endpoints": ("TLS endpoint graded", "TLS endpoints graded"),
+    "tls_failing": ("TLS endpoint at C or below", "TLS endpoints at C or below"),
+    "cloud_assets": ("cloud asset", "cloud assets"),
+    "cloud_providers": ("cloud provider", "cloud providers"),
+    "cloud_origins_exposed": ("unshielded cloud origin", "unshielded cloud origins"),
+    "third_party_vendors": ("third-party vendor", "third-party vendors"),
+    "third_party_high_risk": ("high-risk vendor", "high-risk vendors"),
+    "saas_tenants": ("SaaS tenant", "SaaS tenants"),
     "active": noun(_WEB, before="resolving"),
     "addresses": noun(_IPS),
     "ai_services": ("AI service", "AI services"),

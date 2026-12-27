@@ -22,7 +22,11 @@ export const PostureCheck = {
 	TLS_RPT_MISSING: 'tls_rpt_missing',
 	DNSSEC_MISSING: 'dnssec_missing',
 	DNSSEC_BROKEN: 'dnssec_broken',
-	CAA_MISSING: 'caa_missing'
+	CAA_MISSING: 'caa_missing',
+	BIMI_MISSING: 'bimi_missing',
+	BIMI_NO_CERTIFICATE: 'bimi_no_certificate',
+	DANE_MISSING: 'dane_missing',
+	DANE_UNVALIDATED: 'dane_unvalidated'
 } as const;
 export type PostureCheck = (typeof PostureCheck)[keyof typeof PostureCheck];
 
@@ -277,6 +281,50 @@ export const CHECKS: CheckSpec[] = [
 		record: 'CAA',
 		group: 'zone',
 		tone: 'info'
+	},
+	{
+		key: 'dane_unvalidated',
+		label: 'DANE records do not validate',
+		control: 'DANE for SMTP',
+		help: 'A mail exchange publishes TLSA records that a validating resolver does not sign off. Sending servers ignore or reject them.',
+		applies: 'Every zone whose exchanges publish TLSA.',
+		fix: "Sign the exchange's zone with DNSSEC, or remove the TLSA records.",
+		record: '_25._tcp TLSA',
+		group: 'mail',
+		tone: 'warning'
+	},
+	{
+		key: 'dane_missing',
+		label: 'No DANE on mail exchanges',
+		control: 'DANE for SMTP',
+		help: "No mail exchange publishes TLSA at _25._tcp. Sending servers cannot pin the exchange's certificate.",
+		applies: 'Every zone that receives mail.',
+		fix: 'Publish TLSA 3 1 1 records for each exchange in a signed zone.',
+		record: '_25._tcp TLSA',
+		group: 'mail',
+		tone: 'info'
+	},
+	{
+		key: 'bimi_missing',
+		label: 'No BIMI record',
+		control: 'BIMI',
+		help: 'No TXT record beginning v=BIMI1 at default._bimi. Mail clients show no verified logo.',
+		applies: 'Every zone with an enforcing DMARC policy.',
+		fix: 'Publish v=BIMI1; l=<logo SVG URL>; a=<VMC URL> at default._bimi.',
+		record: '_bimi TXT',
+		group: 'sender',
+		tone: 'info'
+	},
+	{
+		key: 'bimi_no_certificate',
+		label: 'BIMI without a mark certificate',
+		control: 'BIMI evidence',
+		help: 'The BIMI record names no a= certificate. Most mail clients only show logos backed by a VMC or CMC.',
+		applies: 'Every zone with a BIMI record.',
+		fix: 'Obtain a Verified Mark Certificate and add a=<URL> to the record.',
+		record: '_bimi TXT',
+		group: 'sender',
+		tone: 'info'
 	}
 ];
 
@@ -406,6 +454,29 @@ export function zoneFacts(z: DomainPostureRead): ZoneFact[] {
 						tone: z.mta_sts_mode === MtaStsMode.ENFORCE ? 'good' : 'info'
 					}
 				: { key: 'mta_sts', label: 'MTA-STS', value: 'none', tone: 'info' }
+		);
+	if (checked.has(PostureCheck.BIMI_MISSING) || z.bimi)
+		out.push(
+			z.bimi
+				? {
+						key: 'bimi',
+						label: 'BIMI',
+						value: z.bimi_authority ? 'with VMC' : 'logo only',
+						tone: z.bimi_authority ? 'good' : 'info',
+						hint: z.bimi_logo ?? undefined
+					}
+				: { key: 'bimi', label: 'BIMI', value: 'none', tone: 'info' }
+		);
+	if (checked.has(PostureCheck.DANE_MISSING))
+		out.push(
+			z.dane_exchanges.length
+				? {
+						key: 'dane',
+						label: 'DANE',
+						value: `${z.dane_exchanges.length} exchange${z.dane_exchanges.length === 1 ? '' : 's'}`,
+						tone: z.posture_issues.includes(PostureCheck.DANE_UNVALIDATED) ? 'warning' : 'good'
+					}
+				: { key: 'dane', label: 'DANE', value: 'none', tone: 'info' }
 		);
 	if (z.parent) return out;
 	out.push({

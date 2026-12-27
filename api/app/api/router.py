@@ -22,6 +22,7 @@ from app.api.v1 import (
     exports,
     http_assets,
     instance_settings,
+    intel,
     interest,
     investigate,
     ip_addresses,
@@ -94,6 +95,7 @@ router.include_router(subdomains.router, dependencies=search)
 router.include_router(domain_posture.router)
 router.include_router(lookalikes.router)
 router.include_router(cloud_storage.router)
+router.include_router(intel.router)
 router.include_router(surface.router, dependencies=search)
 router.include_router(mcp.router)
 router.include_router(remote_control.router)

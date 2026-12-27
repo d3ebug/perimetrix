@@ -24,6 +24,7 @@ from shared.models.infostealer import (
     TargetInfostealer,
 )
 from shared.models.instance_settings import InstanceSettings
+from shared.models.intel import CloudAsset, DnsIntelHost, ThirdPartyVendor, TlsEndpoint
 from shared.models.interest import InterestDismissal, InterestRule, InterestSignal
 from shared.models.ip_address import IpAddress
 from shared.models.ip_asn_range import IpAsnRange, IpCountryRange
@@ -117,6 +118,7 @@ __all__ = [
     "AiNarrative",
     "AskMessage",
     "AskThread",
+    "CloudAsset",
     "CloudBucket",
     "CloudBucketTriage",
     "Connector",
@@ -125,6 +127,7 @@ __all__ = [
     "ConnectorHost",
     "CveRecord",
     "CveRecordRange",
+    "DnsIntelHost",
     "DnsLookup",
     "DnsRecord",
     "DomainPosture",
@@ -212,6 +215,8 @@ __all__ = [
     "TargetUpdate",
     "TargetValidationRequest",
     "TargetValidationResponse",
+    "ThirdPartyVendor",
+    "TlsEndpoint",
     "TrackedIssue",
     "TrackedIssueComment",
     "TrackedIssueFinding",

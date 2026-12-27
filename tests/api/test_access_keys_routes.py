@@ -228,6 +228,11 @@ GET /datasets
 GET /domain-posture
 GET /domain-posture/project
 GET /domain-posture/target/{target_id}
+GET /intel/cloud
+GET /intel/dns
+GET /intel/overview
+GET /intel/third-party
+GET /intel/tls
 GET /endpoints/coverage
 GET /endpoints/facets
 POST /endpoints/gone

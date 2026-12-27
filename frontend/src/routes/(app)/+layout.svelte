@@ -285,7 +285,7 @@
 		<Sidebar.Inset class="min-w-0">
 			<div class="flex flex-1 flex-col min-h-0 overflow-hidden">
 				<div
-					class="relative flex flex-1 flex-col rounded-lg bg-background shadow-sm overflow-hidden"
+					class="atmosphere relative flex flex-1 flex-col overflow-hidden rounded-xl shadow-md ring-1 ring-sidebar-border"
 				>
 					<TopBar {breadcrumbs} />
 					<div class="relative flex flex-1 min-h-0 overflow-hidden">

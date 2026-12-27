@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IntelStrip from '$lib/components/intel/intel-strip.svelte';
 	import { Feature } from '$lib/config/features';
 	import { pageTitle } from '$lib/utilities/page-title';
 	import { ROUTES, routeLabels } from '$lib/config/routes';
@@ -415,6 +416,10 @@
 				busy={dashboardStore.loading}
 				onRetry={() => dashboardStore.refresh()}
 			/>
+		{/if}
+
+		{#if activeProject}
+			<IntelStrip scope={{ projectId: activeProject.id, ...scope }} />
 		{/if}
 
 		<!-- estate -->

@@ -13,6 +13,7 @@ from shared.definitions.domain_posture import (
 from shared.logging import get_logger
 from shared.services.domain_posture.dnssec import dnssec_state
 from shared.services.domain_posture.records import PolicyFetch
+from shared.services.domain_posture.tlsa import TlsaAnswer, tlsa_state
 from stages.base import NetOptions
 from tools.dnsx.client import DnsxClient
 
@@ -50,6 +51,9 @@ class DnsxLookup:
 
     def dnssec(self, zone: str) -> str:
         return dnssec_state(zone, VALIDATING_RESOLVERS)
+
+    def tlsa(self, exchange: str) -> TlsaAnswer:
+        return tlsa_state(exchange, VALIDATING_RESOLVERS)
 
     def policy(self, zone: str) -> PolicyFetch:
         url = f"https://mta-sts.{zone}{_POLICY_PATH}"

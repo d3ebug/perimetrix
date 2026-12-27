@@ -11,6 +11,8 @@ import NinjaIcon from '$lib/components/icons/ninja.svelte';
 import LibraryIcon from '@lucide/svelte/icons/library';
 import FileTextIcon from '@lucide/svelte/icons/file-text';
 import ScanEyeIcon from '@lucide/svelte/icons/scan-eye';
+import RadioTowerIcon from '@lucide/svelte/icons/radio-tower';
+import { INTEL_TABS, INTEL_TAB_LABELS } from '$lib/config/intel';
 import PlugIcon from '@lucide/svelte/icons/plug';
 import Settings2Icon from '@lucide/svelte/icons/settings-2';
 import type { NavChild, NavGroup, NavItem } from './nav-main.svelte';
@@ -167,6 +169,18 @@ export function useSidebarNav() {
 					title: routeLabels.exposures,
 					url: ROUTES.exposures(),
 					icon: ScanEyeIcon
+				},
+				{
+					id: 'intelligence',
+					title: routeLabels.intelligence,
+					url: ROUTES.intelligence(),
+					icon: RadioTowerIcon,
+					items: INTEL_TABS.map((tab) => ({
+						id: `intelligence:${tab}`,
+						title: INTEL_TAB_LABELS[tab],
+						url: ROUTES.intelligence(tab),
+						exact: tab === 'overview'
+					}))
 				}
 			]
 		},

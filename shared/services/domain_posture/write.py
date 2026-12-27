@@ -68,6 +68,12 @@ def row_for(
         tls_rpt=_short(rec.tls_rpt[0], MAX_RECORD_LENGTH) if rec.tls_rpt else None,
         dnssec=rec.dnssec,
         caa=[strip_control(v)[:MAX_RECORD_LENGTH] for v in rec.caa],
+        bimi=_short(posture.bimi, MAX_RECORD_LENGTH),
+        bimi_logo=_short(posture.bimi_logo, MAX_RECORD_LENGTH),
+        bimi_authority=_short(posture.bimi_authority, MAX_RECORD_LENGTH),
+        dane_exchanges=[
+            strip_control(v)[:MAX_ZONE_LENGTH] for v in posture.dane_exchanges
+        ],
         posture_issues=posture.issues,
         posture_checked=posture.checked,
         evidence={k: strip_control(v) for k, v in posture.evidence.items()},

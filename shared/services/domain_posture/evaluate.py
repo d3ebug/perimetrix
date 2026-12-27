@@ -20,7 +20,11 @@ from shared.definitions.domain_posture import (
     SpfAll,
 )
 from shared.services.domain_posture import spf as spf_rules
-from shared.services.domain_posture.records import ZoneRecords, dmarc_records
+from shared.services.domain_posture.records import (
+    ZoneRecords,
+    bimi_records,
+    dmarc_records,
+)
 from shared.utils.text import clip_line
 
 C = PostureCheck
@@ -51,6 +55,10 @@ class Posture:
     dkim_selectors: list[str] = field(default_factory=list)
     dkim_key_bits: int | None = None
     mta_sts_mode: str | None = None
+    bimi: str | None = None
+    bimi_logo: str | None = None
+    bimi_authority: str | None = None
+    dane_exchanges: list[str] = field(default_factory=list)
 
     @property
     def issues(self) -> list[str]:
@@ -109,6 +117,10 @@ def mta_sts_mode(policy: str | None) -> str:
     return (
         mode if mode in MtaStsMode.__members__.values() else MtaStsMode.UNREADABLE.value
     )
+
+
+def bimi_tags(record: str) -> dict[str, str]:
+    return dmarc_tags(record.strip().strip('"'))
 
 
 # ---------- checks ----------
@@ -212,6 +224,45 @@ def _mail(rec: ZoneRecords, out: Posture, add) -> None:
         )
 
 
+def _brand(rec: ZoneRecords, out: Posture, add) -> None:
+    """BIMI only renders behind an enforcing DMARC policy, so only then is it judged."""
+    records = bimi_records(rec.bimi)
+    if records:
+        tags = bimi_tags(records[0])
+        out.bimi = records[0]
+        out.bimi_logo = tags.get("l") or None
+        out.bimi_authority = tags.get("a") or None
+    if out.dmarc_policy not in _ENFORCING:
+        return
+    add(Verdict(C.BIMI_MISSING, not records))
+    if records:
+        add(
+            Verdict(
+                C.BIMI_NO_CERTIFICATE,
+                not out.bimi_authority,
+                _clip(records[0]),
+            )
+        )
+
+
+def _dane(rec: ZoneRecords, out: Posture, add) -> None:
+    asked = {mx: a for mx, a in rec.tlsa.items() if a.asked}
+    if not rec.receives_mail or not asked:
+        return
+    published = sorted(mx for mx, a in asked.items() if a.records)
+    out.dane_exchanges = published
+    add(Verdict(C.DANE_MISSING, not published))
+    if published:
+        broken = [mx for mx in published if not asked[mx].validated]
+        add(
+            Verdict(
+                C.DANE_UNVALIDATED,
+                bool(broken),
+                _clip(", ".join(broken)) if broken else None,
+            )
+        )
+
+
 def _zone(rec: ZoneRecords, add) -> None:
     if rec.dnssec != DnssecState.UNKNOWN.value:
         add(Verdict(C.DNSSEC_BROKEN, rec.dnssec == DnssecState.BROKEN.value))
@@ -227,6 +278,8 @@ def evaluate(rec: ZoneRecords) -> Posture:
     add = out.verdicts.append
     _sender(rec, out, add)
     _mail(rec, out, add)
+    _brand(rec, out, add)
+    _dane(rec, out, add)
     if rec.parent is None:
         _zone(rec, add)
     return out

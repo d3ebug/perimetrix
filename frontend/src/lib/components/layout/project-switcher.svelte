@@ -100,7 +100,7 @@
 							class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 						>
 							<div
-								class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+								class="brand-gradient text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg shadow-sm"
 							>
 								<ProjectIcon project={activeProject} class="size-4" />
 							</div>

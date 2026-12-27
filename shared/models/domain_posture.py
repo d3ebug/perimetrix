@@ -56,6 +56,12 @@ class DomainPosture(SQLModel, table=True):
         default=DnssecState.UNKNOWN.value, max_length=MAX_POLICY_LENGTH
     )
     caa: list = SQLField(default_factory=list, sa_column=Column(JSON, nullable=False))
+    bimi: str | None = SQLField(default=None, max_length=MAX_RECORD_LENGTH)
+    bimi_logo: str | None = SQLField(default=None, max_length=MAX_RECORD_LENGTH)
+    bimi_authority: str | None = SQLField(default=None, max_length=MAX_RECORD_LENGTH)
+    dane_exchanges: list = SQLField(
+        default_factory=list, sa_column=Column(JSON, nullable=False)
+    )
 
     posture_issues: list = SQLField(
         default_factory=list, sa_column=Column(JSON, nullable=False)
@@ -94,6 +100,12 @@ class DomainPostureRead(BaseModel):
     tls_rpt: str | None = None
     dnssec: str
     caa: list[str] = Field(default_factory=list)
+    bimi: str | None = None
+    bimi_logo: str | None = None
+    bimi_authority: str | None = None
+    dane_exchanges: list[str] = Field(default_factory=list)
+    mail_grade: str | None = None
+    mail_score: int | None = None
     posture_issues: list[str] = Field(default_factory=list)
     posture_checked: list[str] = Field(default_factory=list)
     evidence: dict[str, str] = Field(default_factory=dict)
@@ -123,4 +135,5 @@ class DomainPostureSummary(BaseModel):
     info: int = 0
     spoofable: int = 0
     hosts: int = 0
+    mail_grades: dict[str, int] = Field(default_factory=dict)
     checks: list[PostureCheckCount] = Field(default_factory=list)
