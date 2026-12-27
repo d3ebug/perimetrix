@@ -1,0 +1,55 @@
+# Environment variables
+.env
+api.env
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Trashes
+
+# Docker
+docker-compose.override.yml
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+.python-version
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+*.egg
+**/build/
+**/*.egg-info/
+
+# agent tooling
+CLAUDE.md
+CLAUDE.local.md
+NOTES.md
+AGENTS.md
+GEMINI.md
+.cursorrules
+.cursor/
+.windsurfrules
+.github/copilot-instructions.md
+.claude/
+.agents/
+.aider*
+skills-lock.json
+
+# scan artifacts (screenshots, etc.)
+scan_media/
+research/
+
+# backup archives
+backups/
+*.tar
